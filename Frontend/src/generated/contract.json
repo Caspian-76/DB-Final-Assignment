@@ -1,0 +1,5225 @@
+{
+  "operations": {
+    "GET /health": {
+      "roles": null,
+      "body": null,
+      "query": []
+    },
+    "GET /auth/csrf": {
+      "roles": null,
+      "body": null,
+      "query": []
+    },
+    "POST /auth/login": {
+      "roles": null,
+      "body": {
+        "$ref": "#/components/schemas/Login"
+      },
+      "query": []
+    },
+    "GET /auth/me": {
+      "roles": [
+        "ADMIN",
+        "HR_STAFF",
+        "HR_LEAD",
+        "MANAGER",
+        "EMPLOYEE"
+      ],
+      "body": null,
+      "query": []
+    },
+    "POST /auth/logout": {
+      "roles": [
+        "ADMIN",
+        "HR_STAFF",
+        "HR_LEAD",
+        "MANAGER",
+        "EMPLOYEE"
+      ],
+      "body": null,
+      "query": []
+    },
+    "POST /auth/change-password": {
+      "roles": [
+        "ADMIN",
+        "HR_STAFF",
+        "HR_LEAD",
+        "MANAGER",
+        "EMPLOYEE"
+      ],
+      "body": {
+        "$ref": "#/components/schemas/PasswordChange"
+      },
+      "query": []
+    },
+    "GET /directory/options": {
+      "roles": [
+        "ADMIN",
+        "HR_STAFF",
+        "HR_LEAD",
+        "MANAGER"
+      ],
+      "body": null,
+      "query": []
+    },
+    "GET /departments": {
+      "roles": [
+        "HR_STAFF",
+        "HR_LEAD",
+        "MANAGER"
+      ],
+      "body": null,
+      "query": [
+        {
+          "in": "query",
+          "name": "status",
+          "required": false,
+          "schema": {
+            "$ref": "#/components/schemas/EnabledStatus"
+          }
+        },
+        {
+          "in": "query",
+          "name": "page",
+          "required": false,
+          "schema": {
+            "$ref": "#/components/schemas/PageNumber"
+          }
+        },
+        {
+          "in": "query",
+          "name": "size",
+          "required": false,
+          "schema": {
+            "$ref": "#/components/schemas/PageSize"
+          }
+        }
+      ]
+    },
+    "POST /departments": {
+      "roles": [
+        "HR_STAFF"
+      ],
+      "body": {
+        "$ref": "#/components/schemas/DepartmentCreate"
+      },
+      "query": []
+    },
+    "PATCH /departments/{id}": {
+      "roles": [
+        "HR_STAFF"
+      ],
+      "body": {
+        "$ref": "#/components/schemas/DepartmentPatch"
+      },
+      "query": []
+    },
+    "GET /positions": {
+      "roles": [
+        "HR_STAFF",
+        "HR_LEAD",
+        "MANAGER"
+      ],
+      "body": null,
+      "query": [
+        {
+          "in": "query",
+          "name": "status",
+          "required": false,
+          "schema": {
+            "$ref": "#/components/schemas/EnabledStatus"
+          }
+        },
+        {
+          "in": "query",
+          "name": "page",
+          "required": false,
+          "schema": {
+            "$ref": "#/components/schemas/PageNumber"
+          }
+        },
+        {
+          "in": "query",
+          "name": "size",
+          "required": false,
+          "schema": {
+            "$ref": "#/components/schemas/PageSize"
+          }
+        }
+      ]
+    },
+    "POST /positions": {
+      "roles": [
+        "HR_STAFF"
+      ],
+      "body": {
+        "$ref": "#/components/schemas/PositionCreate"
+      },
+      "query": []
+    },
+    "PATCH /positions/{id}": {
+      "roles": [
+        "HR_STAFF"
+      ],
+      "body": {
+        "$ref": "#/components/schemas/PositionPatch"
+      },
+      "query": []
+    },
+    "GET /employees": {
+      "roles": [
+        "HR_STAFF",
+        "HR_LEAD",
+        "MANAGER",
+        "EMPLOYEE"
+      ],
+      "body": null,
+      "query": [
+        {
+          "in": "query",
+          "name": "departmentId",
+          "required": false,
+          "schema": {
+            "$ref": "#/components/schemas/Id"
+          }
+        },
+        {
+          "in": "query",
+          "name": "status",
+          "required": false,
+          "schema": {
+            "$ref": "#/components/schemas/EmployeeStatus"
+          }
+        },
+        {
+          "in": "query",
+          "name": "keyword",
+          "required": false,
+          "schema": {
+            "type": "string"
+          }
+        },
+        {
+          "in": "query",
+          "name": "page",
+          "required": false,
+          "schema": {
+            "$ref": "#/components/schemas/PageNumber"
+          }
+        },
+        {
+          "in": "query",
+          "name": "size",
+          "required": false,
+          "schema": {
+            "$ref": "#/components/schemas/PageSize"
+          }
+        }
+      ]
+    },
+    "POST /employees": {
+      "roles": [
+        "HR_STAFF"
+      ],
+      "body": {
+        "$ref": "#/components/schemas/EmployeeCreate"
+      },
+      "query": []
+    },
+    "GET /employees/{id}": {
+      "roles": [
+        "HR_STAFF",
+        "HR_LEAD",
+        "MANAGER",
+        "EMPLOYEE"
+      ],
+      "body": null,
+      "query": []
+    },
+    "PATCH /employees/{id}": {
+      "roles": [
+        "HR_STAFF"
+      ],
+      "body": {
+        "$ref": "#/components/schemas/EmployeePatch"
+      },
+      "query": []
+    },
+    "GET /contracts": {
+      "roles": [
+        "HR_STAFF",
+        "HR_LEAD",
+        "EMPLOYEE"
+      ],
+      "body": null,
+      "query": [
+        {
+          "in": "query",
+          "name": "employeeId",
+          "required": false,
+          "schema": {
+            "$ref": "#/components/schemas/Id"
+          }
+        },
+        {
+          "in": "query",
+          "name": "expiringSoon",
+          "required": false,
+          "schema": {
+            "type": "boolean"
+          }
+        },
+        {
+          "in": "query",
+          "name": "page",
+          "required": false,
+          "schema": {
+            "$ref": "#/components/schemas/PageNumber"
+          }
+        },
+        {
+          "in": "query",
+          "name": "size",
+          "required": false,
+          "schema": {
+            "$ref": "#/components/schemas/PageSize"
+          }
+        }
+      ]
+    },
+    "POST /contracts": {
+      "roles": [
+        "HR_STAFF"
+      ],
+      "body": {
+        "$ref": "#/components/schemas/ContractCreate"
+      },
+      "query": []
+    },
+    "POST /contracts/{id}/renew": {
+      "roles": [
+        "HR_STAFF"
+      ],
+      "body": {
+        "$ref": "#/components/schemas/ContractRenew"
+      },
+      "query": []
+    },
+    "GET /transfers": {
+      "roles": [
+        "HR_STAFF",
+        "HR_LEAD",
+        "MANAGER",
+        "EMPLOYEE"
+      ],
+      "body": null,
+      "query": [
+        {
+          "in": "query",
+          "name": "employeeId",
+          "required": false,
+          "schema": {
+            "$ref": "#/components/schemas/Id"
+          }
+        },
+        {
+          "in": "query",
+          "name": "type",
+          "required": false,
+          "schema": {
+            "$ref": "#/components/schemas/TransferType"
+          }
+        },
+        {
+          "in": "query",
+          "name": "status",
+          "required": false,
+          "schema": {
+            "$ref": "#/components/schemas/TransferStatus"
+          }
+        },
+        {
+          "in": "query",
+          "name": "page",
+          "required": false,
+          "schema": {
+            "$ref": "#/components/schemas/PageNumber"
+          }
+        },
+        {
+          "in": "query",
+          "name": "size",
+          "required": false,
+          "schema": {
+            "$ref": "#/components/schemas/PageSize"
+          }
+        }
+      ]
+    },
+    "POST /transfers": {
+      "roles": [
+        "HR_STAFF",
+        "MANAGER",
+        "EMPLOYEE"
+      ],
+      "body": {
+        "$ref": "#/components/schemas/TransferCreate"
+      },
+      "query": []
+    },
+    "POST /transfers/{id}/review": {
+      "roles": [
+        "HR_LEAD"
+      ],
+      "body": {
+        "$ref": "#/components/schemas/TransferReview"
+      },
+      "query": []
+    },
+    "GET /attendance": {
+      "roles": [
+        "HR_STAFF",
+        "HR_LEAD",
+        "MANAGER",
+        "EMPLOYEE"
+      ],
+      "body": null,
+      "query": [
+        {
+          "in": "query",
+          "name": "month",
+          "required": true,
+          "schema": {
+            "$ref": "#/components/schemas/Month"
+          }
+        },
+        {
+          "in": "query",
+          "name": "employeeId",
+          "required": false,
+          "schema": {
+            "$ref": "#/components/schemas/Id"
+          }
+        },
+        {
+          "in": "query",
+          "name": "departmentId",
+          "required": false,
+          "schema": {
+            "$ref": "#/components/schemas/Id"
+          }
+        },
+        {
+          "in": "query",
+          "name": "status",
+          "required": false,
+          "schema": {
+            "$ref": "#/components/schemas/AttendanceStatus"
+          }
+        },
+        {
+          "in": "query",
+          "name": "page",
+          "required": false,
+          "schema": {
+            "$ref": "#/components/schemas/PageNumber"
+          }
+        },
+        {
+          "in": "query",
+          "name": "size",
+          "required": false,
+          "schema": {
+            "$ref": "#/components/schemas/PageSize"
+          }
+        }
+      ]
+    },
+    "PUT /attendance": {
+      "roles": [
+        "HR_STAFF"
+      ],
+      "body": {
+        "$ref": "#/components/schemas/AttendanceUpsert"
+      },
+      "query": []
+    },
+    "GET /leave-requests": {
+      "roles": [
+        "HR_STAFF",
+        "HR_LEAD",
+        "MANAGER",
+        "EMPLOYEE"
+      ],
+      "body": null,
+      "query": [
+        {
+          "in": "query",
+          "name": "status",
+          "required": false,
+          "schema": {
+            "$ref": "#/components/schemas/LeaveStatus"
+          }
+        },
+        {
+          "in": "query",
+          "name": "employeeId",
+          "required": false,
+          "schema": {
+            "$ref": "#/components/schemas/Id"
+          }
+        },
+        {
+          "in": "query",
+          "name": "page",
+          "required": false,
+          "schema": {
+            "$ref": "#/components/schemas/PageNumber"
+          }
+        },
+        {
+          "in": "query",
+          "name": "size",
+          "required": false,
+          "schema": {
+            "$ref": "#/components/schemas/PageSize"
+          }
+        }
+      ]
+    },
+    "POST /leave-requests": {
+      "roles": [
+        "EMPLOYEE"
+      ],
+      "body": {
+        "$ref": "#/components/schemas/LeaveCreate"
+      },
+      "query": []
+    },
+    "POST /leave-requests/{id}/manager-review": {
+      "roles": [
+        "MANAGER"
+      ],
+      "body": {
+        "$ref": "#/components/schemas/Decision"
+      },
+      "query": []
+    },
+    "POST /leave-requests/{id}/hr-review": {
+      "roles": [
+        "HR_STAFF"
+      ],
+      "body": {
+        "$ref": "#/components/schemas/Decision"
+      },
+      "query": []
+    },
+    "POST /leave-requests/{id}/cancel": {
+      "roles": [
+        "EMPLOYEE"
+      ],
+      "body": null,
+      "query": []
+    },
+    "POST /leave-requests/{id}/close": {
+      "roles": [
+        "HR_STAFF"
+      ],
+      "body": {
+        "$ref": "#/components/schemas/LeaveClose"
+      },
+      "query": []
+    },
+    "GET /salaries": {
+      "roles": [
+        "HR_LEAD",
+        "EMPLOYEE"
+      ],
+      "body": null,
+      "query": [
+        {
+          "in": "query",
+          "name": "month",
+          "required": false,
+          "schema": {
+            "$ref": "#/components/schemas/Month"
+          }
+        },
+        {
+          "in": "query",
+          "name": "employeeId",
+          "required": false,
+          "schema": {
+            "$ref": "#/components/schemas/Id"
+          }
+        },
+        {
+          "in": "query",
+          "name": "departmentId",
+          "required": false,
+          "schema": {
+            "$ref": "#/components/schemas/Id"
+          }
+        },
+        {
+          "in": "query",
+          "name": "page",
+          "required": false,
+          "schema": {
+            "$ref": "#/components/schemas/PageNumber"
+          }
+        },
+        {
+          "in": "query",
+          "name": "size",
+          "required": false,
+          "schema": {
+            "$ref": "#/components/schemas/PageSize"
+          }
+        }
+      ]
+    },
+    "GET /salaries/{id}": {
+      "roles": [
+        "HR_LEAD",
+        "EMPLOYEE"
+      ],
+      "body": null,
+      "query": []
+    },
+    "POST /salaries/calculate": {
+      "roles": [
+        "HR_STAFF"
+      ],
+      "body": {
+        "$ref": "#/components/schemas/PayrollCalculate"
+      },
+      "query": []
+    },
+    "GET /performance": {
+      "roles": [
+        "HR_LEAD",
+        "MANAGER",
+        "EMPLOYEE"
+      ],
+      "body": null,
+      "query": [
+        {
+          "in": "query",
+          "name": "quarter",
+          "required": false,
+          "schema": {
+            "$ref": "#/components/schemas/Quarter"
+          }
+        },
+        {
+          "in": "query",
+          "name": "employeeId",
+          "required": false,
+          "schema": {
+            "$ref": "#/components/schemas/Id"
+          }
+        },
+        {
+          "in": "query",
+          "name": "appealStatus",
+          "required": false,
+          "schema": {
+            "$ref": "#/components/schemas/AppealStatus"
+          }
+        },
+        {
+          "in": "query",
+          "name": "page",
+          "required": false,
+          "schema": {
+            "$ref": "#/components/schemas/PageNumber"
+          }
+        },
+        {
+          "in": "query",
+          "name": "size",
+          "required": false,
+          "schema": {
+            "$ref": "#/components/schemas/PageSize"
+          }
+        }
+      ]
+    },
+    "PUT /performance": {
+      "roles": [
+        "MANAGER"
+      ],
+      "body": {
+        "$ref": "#/components/schemas/PerformanceUpsert"
+      },
+      "query": []
+    },
+    "POST /performance/{id}/appeal": {
+      "roles": [
+        "EMPLOYEE"
+      ],
+      "body": {
+        "$ref": "#/components/schemas/AppealCreate"
+      },
+      "query": []
+    },
+    "POST /performance/{id}/appeal-review": {
+      "roles": [
+        "HR_LEAD"
+      ],
+      "body": {
+        "$ref": "#/components/schemas/AppealReview"
+      },
+      "query": []
+    },
+    "GET /trainings": {
+      "roles": [
+        "HR_STAFF",
+        "HR_LEAD",
+        "MANAGER",
+        "EMPLOYEE"
+      ],
+      "body": null,
+      "query": [
+        {
+          "in": "query",
+          "name": "status",
+          "required": false,
+          "schema": {
+            "$ref": "#/components/schemas/TrainingStatus"
+          }
+        },
+        {
+          "in": "query",
+          "name": "page",
+          "required": false,
+          "schema": {
+            "$ref": "#/components/schemas/PageNumber"
+          }
+        },
+        {
+          "in": "query",
+          "name": "size",
+          "required": false,
+          "schema": {
+            "$ref": "#/components/schemas/PageSize"
+          }
+        }
+      ]
+    },
+    "POST /trainings": {
+      "roles": [
+        "HR_STAFF"
+      ],
+      "body": {
+        "$ref": "#/components/schemas/TrainingCreate"
+      },
+      "query": []
+    },
+    "PATCH /trainings/{id}": {
+      "roles": [
+        "HR_STAFF"
+      ],
+      "body": {
+        "$ref": "#/components/schemas/TrainingPatch"
+      },
+      "query": []
+    },
+    "GET /trainings/{id}/enrollments": {
+      "roles": [
+        "HR_STAFF",
+        "HR_LEAD",
+        "EMPLOYEE"
+      ],
+      "body": null,
+      "query": [
+        {
+          "in": "query",
+          "name": "page",
+          "required": false,
+          "schema": {
+            "$ref": "#/components/schemas/PageNumber"
+          }
+        },
+        {
+          "in": "query",
+          "name": "size",
+          "required": false,
+          "schema": {
+            "$ref": "#/components/schemas/PageSize"
+          }
+        }
+      ]
+    },
+    "POST /trainings/{id}/enrollments": {
+      "roles": [
+        "EMPLOYEE"
+      ],
+      "body": null,
+      "query": []
+    },
+    "POST /enrollments/{id}/complete": {
+      "roles": [
+        "HR_STAFF"
+      ],
+      "body": {
+        "$ref": "#/components/schemas/EnrollmentComplete"
+      },
+      "query": []
+    },
+    "GET /reports/payroll": {
+      "roles": [
+        "HR_STAFF",
+        "HR_LEAD",
+        "MANAGER"
+      ],
+      "body": null,
+      "query": [
+        {
+          "in": "query",
+          "name": "month",
+          "required": true,
+          "schema": {
+            "$ref": "#/components/schemas/Month"
+          }
+        },
+        {
+          "in": "query",
+          "name": "departmentId",
+          "required": false,
+          "schema": {
+            "$ref": "#/components/schemas/Id"
+          }
+        },
+        {
+          "in": "query",
+          "name": "page",
+          "required": false,
+          "schema": {
+            "$ref": "#/components/schemas/PageNumber"
+          }
+        },
+        {
+          "in": "query",
+          "name": "size",
+          "required": false,
+          "schema": {
+            "$ref": "#/components/schemas/PageSize"
+          }
+        }
+      ]
+    },
+    "GET /reports/attendance": {
+      "roles": [
+        "HR_STAFF",
+        "HR_LEAD",
+        "MANAGER"
+      ],
+      "body": null,
+      "query": [
+        {
+          "in": "query",
+          "name": "month",
+          "required": true,
+          "schema": {
+            "$ref": "#/components/schemas/Month"
+          }
+        },
+        {
+          "in": "query",
+          "name": "departmentId",
+          "required": false,
+          "schema": {
+            "$ref": "#/components/schemas/Id"
+          }
+        },
+        {
+          "in": "query",
+          "name": "page",
+          "required": false,
+          "schema": {
+            "$ref": "#/components/schemas/PageNumber"
+          }
+        },
+        {
+          "in": "query",
+          "name": "size",
+          "required": false,
+          "schema": {
+            "$ref": "#/components/schemas/PageSize"
+          }
+        }
+      ]
+    },
+    "GET /reports/performance": {
+      "roles": [
+        "HR_STAFF",
+        "HR_LEAD",
+        "MANAGER"
+      ],
+      "body": null,
+      "query": [
+        {
+          "in": "query",
+          "name": "quarter",
+          "required": true,
+          "schema": {
+            "$ref": "#/components/schemas/Quarter"
+          }
+        },
+        {
+          "in": "query",
+          "name": "departmentId",
+          "required": false,
+          "schema": {
+            "$ref": "#/components/schemas/Id"
+          }
+        },
+        {
+          "in": "query",
+          "name": "page",
+          "required": false,
+          "schema": {
+            "$ref": "#/components/schemas/PageNumber"
+          }
+        },
+        {
+          "in": "query",
+          "name": "size",
+          "required": false,
+          "schema": {
+            "$ref": "#/components/schemas/PageSize"
+          }
+        }
+      ]
+    },
+    "GET /reports/turnover": {
+      "roles": [
+        "HR_STAFF",
+        "HR_LEAD",
+        "MANAGER"
+      ],
+      "body": null,
+      "query": [
+        {
+          "in": "query",
+          "name": "month",
+          "required": true,
+          "schema": {
+            "$ref": "#/components/schemas/Month"
+          }
+        },
+        {
+          "in": "query",
+          "name": "departmentId",
+          "required": false,
+          "schema": {
+            "$ref": "#/components/schemas/Id"
+          }
+        },
+        {
+          "in": "query",
+          "name": "page",
+          "required": false,
+          "schema": {
+            "$ref": "#/components/schemas/PageNumber"
+          }
+        },
+        {
+          "in": "query",
+          "name": "size",
+          "required": false,
+          "schema": {
+            "$ref": "#/components/schemas/PageSize"
+          }
+        }
+      ]
+    },
+    "GET /accounts": {
+      "roles": [
+        "ADMIN"
+      ],
+      "body": null,
+      "query": [
+        {
+          "in": "query",
+          "name": "role",
+          "required": false,
+          "schema": {
+            "$ref": "#/components/schemas/Role"
+          }
+        },
+        {
+          "in": "query",
+          "name": "enabled",
+          "required": false,
+          "schema": {
+            "type": "boolean"
+          }
+        },
+        {
+          "in": "query",
+          "name": "page",
+          "required": false,
+          "schema": {
+            "$ref": "#/components/schemas/PageNumber"
+          }
+        },
+        {
+          "in": "query",
+          "name": "size",
+          "required": false,
+          "schema": {
+            "$ref": "#/components/schemas/PageSize"
+          }
+        }
+      ]
+    },
+    "POST /accounts": {
+      "roles": [
+        "ADMIN"
+      ],
+      "body": {
+        "$ref": "#/components/schemas/AccountCreate"
+      },
+      "query": []
+    },
+    "PATCH /accounts/{id}": {
+      "roles": [
+        "ADMIN"
+      ],
+      "body": {
+        "$ref": "#/components/schemas/AccountPatch"
+      },
+      "query": []
+    },
+    "POST /accounts/{id}/reset-password": {
+      "roles": [
+        "ADMIN"
+      ],
+      "body": {
+        "$ref": "#/components/schemas/PasswordReset"
+      },
+      "query": []
+    },
+    "GET /audit-logs": {
+      "roles": [
+        "ADMIN",
+        "HR_LEAD"
+      ],
+      "body": null,
+      "query": [
+        {
+          "in": "query",
+          "name": "resourceType",
+          "required": false,
+          "schema": {
+            "type": "string"
+          }
+        },
+        {
+          "in": "query",
+          "name": "requestId",
+          "required": false,
+          "schema": {
+            "type": "string"
+          }
+        },
+        {
+          "in": "query",
+          "name": "page",
+          "required": false,
+          "schema": {
+            "$ref": "#/components/schemas/PageNumber"
+          }
+        },
+        {
+          "in": "query",
+          "name": "size",
+          "required": false,
+          "schema": {
+            "$ref": "#/components/schemas/PageSize"
+          }
+        }
+      ]
+    },
+    "GET /backups": {
+      "roles": [
+        "ADMIN"
+      ],
+      "body": null,
+      "query": [
+        {
+          "in": "query",
+          "name": "page",
+          "required": false,
+          "schema": {
+            "$ref": "#/components/schemas/PageNumber"
+          }
+        },
+        {
+          "in": "query",
+          "name": "size",
+          "required": false,
+          "schema": {
+            "$ref": "#/components/schemas/PageSize"
+          }
+        }
+      ]
+    },
+    "POST /backups": {
+      "roles": [
+        "ADMIN"
+      ],
+      "body": null,
+      "query": []
+    },
+    "GET /backups/{id}": {
+      "roles": [
+        "ADMIN"
+      ],
+      "body": null,
+      "query": []
+    },
+    "POST /ai/query": {
+      "roles": [
+        "HR_LEAD"
+      ],
+      "body": {
+        "$ref": "#/components/schemas/Question"
+      },
+      "query": []
+    },
+    "POST /ai/risks": {
+      "roles": [
+        "HR_LEAD"
+      ],
+      "body": {
+        "$ref": "#/components/schemas/RiskRequest"
+      },
+      "query": []
+    },
+    "GET /ai/suggestions": {
+      "roles": [
+        "HR_LEAD"
+      ],
+      "body": null,
+      "query": [
+        {
+          "in": "query",
+          "name": "month",
+          "required": false,
+          "schema": {
+            "$ref": "#/components/schemas/Month"
+          }
+        },
+        {
+          "in": "query",
+          "name": "status",
+          "required": false,
+          "schema": {
+            "$ref": "#/components/schemas/SuggestionStatus"
+          }
+        },
+        {
+          "in": "query",
+          "name": "page",
+          "required": false,
+          "schema": {
+            "$ref": "#/components/schemas/PageNumber"
+          }
+        },
+        {
+          "in": "query",
+          "name": "size",
+          "required": false,
+          "schema": {
+            "$ref": "#/components/schemas/PageSize"
+          }
+        }
+      ]
+    },
+    "POST /ai/suggestions/{id}/review": {
+      "roles": [
+        "HR_LEAD"
+      ],
+      "body": {
+        "$ref": "#/components/schemas/Decision"
+      },
+      "query": []
+    },
+    "POST /ai/sql-advice": {
+      "roles": [
+        "ADMIN"
+      ],
+      "body": {
+        "$ref": "#/components/schemas/AdviceRequest"
+      },
+      "query": []
+    }
+  },
+  "schemas": {
+    "ServiceStatus": {
+      "type": "string",
+      "enum": [
+        "UP"
+      ]
+    },
+    "Role": {
+      "type": "string",
+      "enum": [
+        "ADMIN",
+        "HR_STAFF",
+        "HR_LEAD",
+        "MANAGER",
+        "EMPLOYEE"
+      ]
+    },
+    "EnabledStatus": {
+      "type": "string",
+      "enum": [
+        "ACTIVE",
+        "INACTIVE"
+      ]
+    },
+    "EmployeeStatus": {
+      "type": "string",
+      "enum": [
+        "PROBATION",
+        "ACTIVE",
+        "LEFT"
+      ]
+    },
+    "ContractStatus": {
+      "type": "string",
+      "enum": [
+        "SIGNED",
+        "VOID"
+      ]
+    },
+    "TransferType": {
+      "type": "string",
+      "enum": [
+        "ONBOARD",
+        "CONFIRM",
+        "MOVE",
+        "PROMOTE",
+        "RAISE",
+        "RESIGN"
+      ]
+    },
+    "RequestedTransfer": {
+      "type": "string",
+      "enum": [
+        "CONFIRM",
+        "MOVE",
+        "PROMOTE",
+        "RAISE",
+        "RESIGN"
+      ]
+    },
+    "TransferStatus": {
+      "type": "string",
+      "enum": [
+        "PENDING",
+        "APPROVED",
+        "REJECTED"
+      ]
+    },
+    "DecisionValue": {
+      "type": "string",
+      "enum": [
+        "APPROVE",
+        "REJECT"
+      ]
+    },
+    "BaseAttendanceStatus": {
+      "type": "string",
+      "enum": [
+        "PRESENT",
+        "LATE",
+        "ABSENT"
+      ]
+    },
+    "AttendanceStatus": {
+      "type": "string",
+      "enum": [
+        "PRESENT",
+        "LATE",
+        "ABSENT",
+        "LEAVE"
+      ]
+    },
+    "LeaveStatus": {
+      "type": "string",
+      "enum": [
+        "PENDING_MANAGER",
+        "PENDING_HR",
+        "APPROVED",
+        "REJECTED",
+        "CANCELLED",
+        "CLOSED"
+      ]
+    },
+    "SalaryStatus": {
+      "type": "string",
+      "enum": [
+        "LOCKED"
+      ]
+    },
+    "Grade": {
+      "type": "string",
+      "enum": [
+        "A",
+        "B",
+        "C",
+        "D"
+      ]
+    },
+    "AppealStatus": {
+      "type": "string",
+      "enum": [
+        "NONE",
+        "PENDING",
+        "APPROVED",
+        "REJECTED"
+      ]
+    },
+    "TrainingStatus": {
+      "type": "string",
+      "enum": [
+        "OPEN",
+        "CLOSED"
+      ]
+    },
+    "EnrollmentStatus": {
+      "type": "string",
+      "enum": [
+        "ENROLLED",
+        "COMPLETED"
+      ]
+    },
+    "BackupStatus": {
+      "type": "string",
+      "enum": [
+        "PENDING",
+        "RUNNING",
+        "SUCCEEDED",
+        "FAILED"
+      ]
+    },
+    "QueryTemplate": {
+      "type": "string",
+      "enum": [
+        "EMPLOYEE_PERFORMANCE"
+      ]
+    },
+    "SalaryTrend": {
+      "type": "string",
+      "enum": [
+        "UP",
+        "FLAT",
+        "DOWN",
+        "UNKNOWN"
+      ]
+    },
+    "SuggestionStatus": {
+      "type": "string",
+      "enum": [
+        "PENDING",
+        "APPROVED",
+        "REJECTED"
+      ]
+    },
+    "AdviceMode": {
+      "type": "string",
+      "enum": [
+        "DDL",
+        "EXPLAIN"
+      ]
+    },
+    "Id": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 9007199254740991
+    },
+    "Count": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "Score": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 100
+    },
+    "Ratio": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+    },
+    "NonnegativeRatio": {
+      "type": "number",
+      "minimum": 0
+    },
+    "Years": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 50
+    },
+    "Date": {
+      "type": "string",
+      "format": "date"
+    },
+    "Time": {
+      "type": "string",
+      "format": "date-time",
+      "description": "UTC"
+    },
+    "Month": {
+      "type": "string",
+      "pattern": "^\\d{4}-(0[1-9]|1[0-2])$",
+      "examples": [
+        "2026-06"
+      ]
+    },
+    "Quarter": {
+      "type": "string",
+      "pattern": "^\\d{4}-Q[1-4]$",
+      "examples": [
+        "2026-Q2"
+      ]
+    },
+    "NonnegativeMoney": {
+      "type": "string",
+      "pattern": "^(0|[1-9][0-9]{0,11})\\.[0-9]{2}$",
+      "examples": [
+        "8100.00"
+      ]
+    },
+    "FieldError": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "field": {
+          "type": "string"
+        },
+        "message": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "field",
+        "message"
+      ]
+    },
+    "ErrorCode": {
+      "type": "string",
+      "enum": [
+        "VALIDATION_ERROR",
+        "UNAUTHENTICATED",
+        "FORBIDDEN",
+        "NOT_FOUND",
+        "CONFLICT",
+        "DUPLICATE_RESOURCE",
+        "INVALID_STATE",
+        "CONTRACT_REQUIRED",
+        "AI_DISABLED",
+        "AI_UNAVAILABLE",
+        "AI_QUERY_UNSUPPORTED",
+        "DEPENDENCY_UNAVAILABLE",
+        "INTERNAL_ERROR"
+      ]
+    },
+    "PageNumber": {
+      "type": "integer",
+      "minimum": 1,
+      "default": 1
+    },
+    "PageSize": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 100,
+      "default": 20
+    },
+    "Health": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "status": {
+          "$ref": "#/components/schemas/ServiceStatus"
+        }
+      },
+      "required": [
+        "status"
+      ]
+    },
+    "AIHealth": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "status": {
+          "$ref": "#/components/schemas/ServiceStatus"
+        },
+        "modelConfigured": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "status",
+        "modelConfigured"
+      ]
+    },
+    "Csrf": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "token": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "token"
+      ]
+    },
+    "Login": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "username": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "password": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 72,
+          "writeOnly": true
+        }
+      },
+      "required": [
+        "username",
+        "password"
+      ]
+    },
+    "SessionUser": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "$ref": "#/components/schemas/Id"
+        },
+        "username": {
+          "type": "string"
+        },
+        "role": {
+          "$ref": "#/components/schemas/Role"
+        },
+        "employeeId": {
+          "anyOf": [
+            {
+              "$ref": "#/components/schemas/Id"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "departmentId": {
+          "anyOf": [
+            {
+              "$ref": "#/components/schemas/Id"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "aiEnabled": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "id",
+        "username",
+        "role",
+        "employeeId",
+        "departmentId",
+        "aiEnabled"
+      ]
+    },
+    "PasswordChange": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "currentPassword": {
+          "type": "string",
+          "writeOnly": true
+        },
+        "newPassword": {
+          "type": "string",
+          "minLength": 8,
+          "maxLength": 72,
+          "writeOnly": true
+        }
+      },
+      "required": [
+        "currentPassword",
+        "newPassword"
+      ]
+    },
+    "DirectoryOptions": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "departments": {
+          "type": "array",
+          "items": {
+            "$ref": "#/components/schemas/Option"
+          }
+        },
+        "positions": {
+          "type": "array",
+          "items": {
+            "$ref": "#/components/schemas/Option"
+          }
+        },
+        "employees": {
+          "type": "array",
+          "items": {
+            "$ref": "#/components/schemas/Option"
+          }
+        }
+      },
+      "required": [
+        "departments",
+        "positions",
+        "employees"
+      ]
+    },
+    "Option": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "$ref": "#/components/schemas/Id"
+        },
+        "code": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "code",
+        "name"
+      ]
+    },
+    "Department": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "$ref": "#/components/schemas/Id"
+        },
+        "code": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "parentId": {
+          "anyOf": [
+            {
+              "$ref": "#/components/schemas/Id"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "managerId": {
+          "anyOf": [
+            {
+              "$ref": "#/components/schemas/Id"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "status": {
+          "$ref": "#/components/schemas/EnabledStatus"
+        }
+      },
+      "required": [
+        "id",
+        "code",
+        "name",
+        "parentId",
+        "managerId",
+        "status"
+      ]
+    },
+    "DepartmentCreate": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "code": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "parentId": {
+          "anyOf": [
+            {
+              "$ref": "#/components/schemas/Id"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "managerId": {
+          "anyOf": [
+            {
+              "$ref": "#/components/schemas/Id"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "code",
+        "name"
+      ]
+    },
+    "DepartmentPatch": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "parentId": {
+          "anyOf": [
+            {
+              "$ref": "#/components/schemas/Id"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "managerId": {
+          "anyOf": [
+            {
+              "$ref": "#/components/schemas/Id"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "status": {
+          "$ref": "#/components/schemas/EnabledStatus"
+        }
+      },
+      "required": [],
+      "minProperties": 1
+    },
+    "Position": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "$ref": "#/components/schemas/Id"
+        },
+        "code": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "grade": {
+          "type": "string"
+        },
+        "minSalary": {
+          "$ref": "#/components/schemas/NonnegativeMoney"
+        },
+        "maxSalary": {
+          "$ref": "#/components/schemas/NonnegativeMoney"
+        },
+        "status": {
+          "$ref": "#/components/schemas/EnabledStatus"
+        }
+      },
+      "required": [
+        "id",
+        "code",
+        "name",
+        "grade",
+        "minSalary",
+        "maxSalary",
+        "status"
+      ]
+    },
+    "PositionCreate": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "code": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "grade": {
+          "type": "string"
+        },
+        "minSalary": {
+          "$ref": "#/components/schemas/NonnegativeMoney"
+        },
+        "maxSalary": {
+          "$ref": "#/components/schemas/NonnegativeMoney"
+        }
+      },
+      "required": [
+        "code",
+        "name",
+        "grade",
+        "minSalary",
+        "maxSalary"
+      ]
+    },
+    "PositionPatch": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "grade": {
+          "type": "string"
+        },
+        "minSalary": {
+          "$ref": "#/components/schemas/NonnegativeMoney"
+        },
+        "maxSalary": {
+          "$ref": "#/components/schemas/NonnegativeMoney"
+        },
+        "status": {
+          "$ref": "#/components/schemas/EnabledStatus"
+        }
+      },
+      "required": [],
+      "minProperties": 1
+    },
+    "Employee": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "$ref": "#/components/schemas/Id"
+        },
+        "employeeNo": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "maskedIdNumber": {
+          "type": "string"
+        },
+        "departmentId": {
+          "$ref": "#/components/schemas/Id"
+        },
+        "positionId": {
+          "$ref": "#/components/schemas/Id"
+        },
+        "hireDate": {
+          "$ref": "#/components/schemas/Date"
+        },
+        "leftDate": {
+          "anyOf": [
+            {
+              "$ref": "#/components/schemas/Date"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "status": {
+          "$ref": "#/components/schemas/EmployeeStatus"
+        }
+      },
+      "required": [
+        "id",
+        "employeeNo",
+        "name",
+        "maskedIdNumber",
+        "departmentId",
+        "positionId",
+        "hireDate",
+        "leftDate",
+        "status"
+      ]
+    },
+    "EmployeeCreate": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "employeeNo": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "idNumber": {
+          "type": "string",
+          "writeOnly": true,
+          "pattern": "^[0-9]{17}[0-9X]$"
+        },
+        "departmentId": {
+          "$ref": "#/components/schemas/Id"
+        },
+        "positionId": {
+          "$ref": "#/components/schemas/Id"
+        },
+        "hireDate": {
+          "$ref": "#/components/schemas/Date"
+        },
+        "basicSalary": {
+          "$ref": "#/components/schemas/NonnegativeMoney"
+        },
+        "positionSalary": {
+          "$ref": "#/components/schemas/NonnegativeMoney"
+        }
+      },
+      "required": [
+        "employeeNo",
+        "name",
+        "idNumber",
+        "departmentId",
+        "positionId",
+        "hireDate",
+        "basicSalary",
+        "positionSalary"
+      ]
+    },
+    "EmployeePatch": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "name"
+      ]
+    },
+    "Contract": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "$ref": "#/components/schemas/Id"
+        },
+        "employeeId": {
+          "$ref": "#/components/schemas/Id"
+        },
+        "contractNo": {
+          "type": "string"
+        },
+        "startDate": {
+          "$ref": "#/components/schemas/Date"
+        },
+        "endDate": {
+          "$ref": "#/components/schemas/Date"
+        },
+        "status": {
+          "$ref": "#/components/schemas/ContractStatus"
+        },
+        "previousContractId": {
+          "anyOf": [
+            {
+              "$ref": "#/components/schemas/Id"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "expiresSoon": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "id",
+        "employeeId",
+        "contractNo",
+        "startDate",
+        "endDate",
+        "status",
+        "previousContractId",
+        "expiresSoon"
+      ]
+    },
+    "ContractCreate": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "employeeId": {
+          "$ref": "#/components/schemas/Id"
+        },
+        "contractNo": {
+          "type": "string"
+        },
+        "startDate": {
+          "$ref": "#/components/schemas/Date"
+        },
+        "endDate": {
+          "$ref": "#/components/schemas/Date"
+        }
+      },
+      "required": [
+        "employeeId",
+        "contractNo",
+        "startDate",
+        "endDate"
+      ]
+    },
+    "ContractRenew": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "contractNo": {
+          "type": "string"
+        },
+        "startDate": {
+          "$ref": "#/components/schemas/Date"
+        },
+        "endDate": {
+          "$ref": "#/components/schemas/Date"
+        }
+      },
+      "required": [
+        "contractNo",
+        "startDate",
+        "endDate"
+      ]
+    },
+    "Transfer": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "$ref": "#/components/schemas/Id"
+        },
+        "employeeId": {
+          "$ref": "#/components/schemas/Id"
+        },
+        "type": {
+          "$ref": "#/components/schemas/TransferType"
+        },
+        "status": {
+          "$ref": "#/components/schemas/TransferStatus"
+        },
+        "effectiveDate": {
+          "anyOf": [
+            {
+              "$ref": "#/components/schemas/Date"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "targetDepartmentId": {
+          "anyOf": [
+            {
+              "$ref": "#/components/schemas/Id"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "targetPositionId": {
+          "anyOf": [
+            {
+              "$ref": "#/components/schemas/Id"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "reason": {
+          "type": "string"
+        },
+        "reviewNote": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "id",
+        "employeeId",
+        "type",
+        "status",
+        "effectiveDate",
+        "targetDepartmentId",
+        "targetPositionId",
+        "reason",
+        "reviewNote"
+      ]
+    },
+    "TransferCreate": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "employeeId": {
+          "$ref": "#/components/schemas/Id"
+        },
+        "type": {
+          "$ref": "#/components/schemas/RequestedTransfer"
+        },
+        "targetDepartmentId": {
+          "$ref": "#/components/schemas/Id"
+        },
+        "targetPositionId": {
+          "$ref": "#/components/schemas/Id"
+        },
+        "newBasicSalary": {
+          "$ref": "#/components/schemas/NonnegativeMoney"
+        },
+        "newPositionSalary": {
+          "$ref": "#/components/schemas/NonnegativeMoney"
+        },
+        "reason": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "type",
+        "reason"
+      ],
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "RAISE"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "required": [
+              "newBasicSalary",
+              "newPositionSalary"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "MOVE"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "required": [
+              "targetDepartmentId"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "PROMOTE"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "required": [
+              "targetPositionId"
+            ]
+          }
+        }
+      ]
+    },
+    "Decision": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "decision": {
+          "$ref": "#/components/schemas/DecisionValue"
+        },
+        "note": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "decision"
+      ]
+    },
+    "TransferReview": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "decision": {
+          "$ref": "#/components/schemas/DecisionValue"
+        },
+        "note": {
+          "type": "string"
+        },
+        "handoverConfirmed": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "decision"
+      ]
+    },
+    "Attendance": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "$ref": "#/components/schemas/Id"
+        },
+        "employeeId": {
+          "$ref": "#/components/schemas/Id"
+        },
+        "workDate": {
+          "$ref": "#/components/schemas/Date"
+        },
+        "checkInAt": {
+          "anyOf": [
+            {
+              "$ref": "#/components/schemas/Time"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "checkOutAt": {
+          "anyOf": [
+            {
+              "$ref": "#/components/schemas/Time"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "status": {
+          "$ref": "#/components/schemas/AttendanceStatus"
+        },
+        "leaveRequestId": {
+          "anyOf": [
+            {
+              "$ref": "#/components/schemas/Id"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "id",
+        "employeeId",
+        "workDate",
+        "checkInAt",
+        "checkOutAt",
+        "status",
+        "leaveRequestId"
+      ]
+    },
+    "AttendanceUpsert": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "employeeId": {
+          "$ref": "#/components/schemas/Id"
+        },
+        "workDate": {
+          "$ref": "#/components/schemas/Date"
+        },
+        "checkInAt": {
+          "anyOf": [
+            {
+              "$ref": "#/components/schemas/Time"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "checkOutAt": {
+          "anyOf": [
+            {
+              "$ref": "#/components/schemas/Time"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "baseStatus": {
+          "$ref": "#/components/schemas/BaseAttendanceStatus"
+        }
+      },
+      "required": [
+        "employeeId",
+        "workDate",
+        "baseStatus"
+      ]
+    },
+    "Leave": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "$ref": "#/components/schemas/Id"
+        },
+        "employeeId": {
+          "$ref": "#/components/schemas/Id"
+        },
+        "startDate": {
+          "$ref": "#/components/schemas/Date"
+        },
+        "endDate": {
+          "$ref": "#/components/schemas/Date"
+        },
+        "reason": {
+          "type": "string"
+        },
+        "status": {
+          "$ref": "#/components/schemas/LeaveStatus"
+        },
+        "managerId": {
+          "$ref": "#/components/schemas/Id"
+        },
+        "hrId": {
+          "anyOf": [
+            {
+              "$ref": "#/components/schemas/Id"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "returnDate": {
+          "anyOf": [
+            {
+              "$ref": "#/components/schemas/Date"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "id",
+        "employeeId",
+        "startDate",
+        "endDate",
+        "reason",
+        "status",
+        "managerId",
+        "hrId",
+        "returnDate"
+      ]
+    },
+    "LeaveCreate": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "startDate": {
+          "$ref": "#/components/schemas/Date"
+        },
+        "endDate": {
+          "$ref": "#/components/schemas/Date"
+        },
+        "reason": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "startDate",
+        "endDate",
+        "reason"
+      ]
+    },
+    "LeaveClose": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "returnDate": {
+          "$ref": "#/components/schemas/Date"
+        },
+        "note": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "returnDate",
+        "note"
+      ]
+    },
+    "PayrollCalculate": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "employeeId": {
+          "$ref": "#/components/schemas/Id"
+        },
+        "month": {
+          "$ref": "#/components/schemas/Month"
+        },
+        "bonus": {
+          "$ref": "#/components/schemas/NonnegativeMoney"
+        },
+        "otherDeduction": {
+          "$ref": "#/components/schemas/NonnegativeMoney"
+        },
+        "socialInsurance": {
+          "$ref": "#/components/schemas/NonnegativeMoney"
+        },
+        "adjustsSalaryId": {
+          "$ref": "#/components/schemas/Id"
+        },
+        "adjustmentReason": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "employeeId",
+        "month",
+        "bonus",
+        "otherDeduction",
+        "socialInsurance"
+      ],
+      "dependentRequired": {
+        "adjustsSalaryId": [
+          "adjustmentReason"
+        ],
+        "adjustmentReason": [
+          "adjustsSalaryId"
+        ]
+      }
+    },
+    "PayrollReceipt": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "$ref": "#/components/schemas/Id"
+        },
+        "employeeId": {
+          "$ref": "#/components/schemas/Id"
+        },
+        "month": {
+          "$ref": "#/components/schemas/Month"
+        },
+        "status": {
+          "$ref": "#/components/schemas/SalaryStatus"
+        }
+      },
+      "required": [
+        "id",
+        "employeeId",
+        "month",
+        "status"
+      ]
+    },
+    "Salary": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "$ref": "#/components/schemas/Id"
+        },
+        "employeeId": {
+          "$ref": "#/components/schemas/Id"
+        },
+        "departmentId": {
+          "$ref": "#/components/schemas/Id"
+        },
+        "positionId": {
+          "$ref": "#/components/schemas/Id"
+        },
+        "month": {
+          "$ref": "#/components/schemas/Month"
+        },
+        "basicSalary": {
+          "$ref": "#/components/schemas/NonnegativeMoney"
+        },
+        "positionSalary": {
+          "$ref": "#/components/schemas/NonnegativeMoney"
+        },
+        "bonus": {
+          "$ref": "#/components/schemas/NonnegativeMoney"
+        },
+        "deduction": {
+          "$ref": "#/components/schemas/NonnegativeMoney"
+        },
+        "socialInsurance": {
+          "$ref": "#/components/schemas/NonnegativeMoney"
+        },
+        "netSalary": {
+          "$ref": "#/components/schemas/NonnegativeMoney"
+        },
+        "status": {
+          "$ref": "#/components/schemas/SalaryStatus"
+        }
+      },
+      "required": [
+        "id",
+        "employeeId",
+        "departmentId",
+        "positionId",
+        "month",
+        "basicSalary",
+        "positionSalary",
+        "bonus",
+        "deduction",
+        "socialInsurance",
+        "netSalary",
+        "status"
+      ]
+    },
+    "Performance": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "$ref": "#/components/schemas/Id"
+        },
+        "employeeId": {
+          "$ref": "#/components/schemas/Id"
+        },
+        "quarter": {
+          "$ref": "#/components/schemas/Quarter"
+        },
+        "score": {
+          "$ref": "#/components/schemas/Score"
+        },
+        "grade": {
+          "$ref": "#/components/schemas/Grade"
+        },
+        "comment": {
+          "type": "string"
+        },
+        "appealStatus": {
+          "$ref": "#/components/schemas/AppealStatus"
+        },
+        "appealReason": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "appealResult": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "id",
+        "employeeId",
+        "quarter",
+        "score",
+        "grade",
+        "comment",
+        "appealStatus",
+        "appealReason",
+        "appealResult"
+      ]
+    },
+    "PerformanceUpsert": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "employeeId": {
+          "$ref": "#/components/schemas/Id"
+        },
+        "quarter": {
+          "$ref": "#/components/schemas/Quarter"
+        },
+        "score": {
+          "$ref": "#/components/schemas/Score"
+        },
+        "comment": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "employeeId",
+        "quarter",
+        "score",
+        "comment"
+      ]
+    },
+    "AppealCreate": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "reason": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "reason"
+      ]
+    },
+    "AppealReview": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "decision": {
+          "$ref": "#/components/schemas/DecisionValue"
+        },
+        "result": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "decision",
+        "result"
+      ]
+    },
+    "Training": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "$ref": "#/components/schemas/Id"
+        },
+        "code": {
+          "type": "string"
+        },
+        "title": {
+          "type": "string"
+        },
+        "startDate": {
+          "$ref": "#/components/schemas/Date"
+        },
+        "endDate": {
+          "$ref": "#/components/schemas/Date"
+        },
+        "status": {
+          "$ref": "#/components/schemas/TrainingStatus"
+        },
+        "enrolled": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "id",
+        "code",
+        "title",
+        "startDate",
+        "endDate",
+        "status",
+        "enrolled"
+      ]
+    },
+    "TrainingCreate": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "code": {
+          "type": "string"
+        },
+        "title": {
+          "type": "string"
+        },
+        "startDate": {
+          "$ref": "#/components/schemas/Date"
+        },
+        "endDate": {
+          "$ref": "#/components/schemas/Date"
+        }
+      },
+      "required": [
+        "code",
+        "title",
+        "startDate",
+        "endDate"
+      ]
+    },
+    "TrainingPatch": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "title": {
+          "type": "string"
+        },
+        "startDate": {
+          "$ref": "#/components/schemas/Date"
+        },
+        "endDate": {
+          "$ref": "#/components/schemas/Date"
+        },
+        "status": {
+          "$ref": "#/components/schemas/TrainingStatus"
+        }
+      },
+      "required": [],
+      "minProperties": 1
+    },
+    "Enrollment": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "$ref": "#/components/schemas/Id"
+        },
+        "trainingId": {
+          "$ref": "#/components/schemas/Id"
+        },
+        "employeeId": {
+          "$ref": "#/components/schemas/Id"
+        },
+        "status": {
+          "$ref": "#/components/schemas/EnrollmentStatus"
+        },
+        "score": {
+          "anyOf": [
+            {
+              "$ref": "#/components/schemas/Score"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "certificateNo": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "id",
+        "trainingId",
+        "employeeId",
+        "status",
+        "score",
+        "certificateNo"
+      ]
+    },
+    "EnrollmentComplete": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "score": {
+          "$ref": "#/components/schemas/Score"
+        },
+        "certificateNo": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "score",
+        "certificateNo"
+      ]
+    },
+    "SalaryBand": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "label": {
+          "type": "string"
+        },
+        "employeeCount": {
+          "$ref": "#/components/schemas/Count"
+        }
+      },
+      "required": [
+        "label",
+        "employeeCount"
+      ]
+    },
+    "PayrollReport": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "departmentId": {
+          "$ref": "#/components/schemas/Id"
+        },
+        "departmentName": {
+          "type": "string"
+        },
+        "month": {
+          "$ref": "#/components/schemas/Month"
+        },
+        "employeeCount": {
+          "$ref": "#/components/schemas/Count"
+        },
+        "totalNet": {
+          "anyOf": [
+            {
+              "$ref": "#/components/schemas/NonnegativeMoney"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "averageNet": {
+          "anyOf": [
+            {
+              "$ref": "#/components/schemas/NonnegativeMoney"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "distribution": {
+          "anyOf": [
+            {
+              "type": "array",
+              "items": {
+                "$ref": "#/components/schemas/SalaryBand"
+              }
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "departmentId",
+        "departmentName",
+        "month",
+        "employeeCount",
+        "totalNet",
+        "averageNet",
+        "distribution"
+      ]
+    },
+    "AttendanceReport": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "departmentId": {
+          "$ref": "#/components/schemas/Id"
+        },
+        "departmentName": {
+          "type": "string"
+        },
+        "month": {
+          "$ref": "#/components/schemas/Month"
+        },
+        "presentDays": {
+          "$ref": "#/components/schemas/Count"
+        },
+        "lateDays": {
+          "$ref": "#/components/schemas/Count"
+        },
+        "absentDays": {
+          "$ref": "#/components/schemas/Count"
+        },
+        "leaveDays": {
+          "$ref": "#/components/schemas/Count"
+        },
+        "attendanceRate": {
+          "anyOf": [
+            {
+              "$ref": "#/components/schemas/Ratio"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "departmentId",
+        "departmentName",
+        "month",
+        "presentDays",
+        "lateDays",
+        "absentDays",
+        "leaveDays",
+        "attendanceRate"
+      ]
+    },
+    "PerformanceReport": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "departmentId": {
+          "$ref": "#/components/schemas/Id"
+        },
+        "departmentName": {
+          "type": "string"
+        },
+        "quarter": {
+          "$ref": "#/components/schemas/Quarter"
+        },
+        "gradeA": {
+          "$ref": "#/components/schemas/Count"
+        },
+        "gradeB": {
+          "$ref": "#/components/schemas/Count"
+        },
+        "gradeC": {
+          "$ref": "#/components/schemas/Count"
+        },
+        "gradeD": {
+          "$ref": "#/components/schemas/Count"
+        }
+      },
+      "required": [
+        "departmentId",
+        "departmentName",
+        "quarter",
+        "gradeA",
+        "gradeB",
+        "gradeC",
+        "gradeD"
+      ]
+    },
+    "TurnoverReport": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "departmentId": {
+          "$ref": "#/components/schemas/Id"
+        },
+        "departmentName": {
+          "type": "string"
+        },
+        "month": {
+          "$ref": "#/components/schemas/Month"
+        },
+        "openingHeadcount": {
+          "$ref": "#/components/schemas/Count"
+        },
+        "departures": {
+          "$ref": "#/components/schemas/Count"
+        },
+        "turnoverRate": {
+          "anyOf": [
+            {
+              "$ref": "#/components/schemas/NonnegativeRatio"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "departmentId",
+        "departmentName",
+        "month",
+        "openingHeadcount",
+        "departures",
+        "turnoverRate"
+      ]
+    },
+    "Account": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "$ref": "#/components/schemas/Id"
+        },
+        "username": {
+          "type": "string"
+        },
+        "role": {
+          "$ref": "#/components/schemas/Role"
+        },
+        "employeeId": {
+          "anyOf": [
+            {
+              "$ref": "#/components/schemas/Id"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "enabled": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "id",
+        "username",
+        "role",
+        "employeeId",
+        "enabled"
+      ]
+    },
+    "AccountCreate": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "username": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "role": {
+          "$ref": "#/components/schemas/Role"
+        },
+        "employeeId": {
+          "anyOf": [
+            {
+              "$ref": "#/components/schemas/Id"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "password": {
+          "type": "string",
+          "minLength": 8,
+          "maxLength": 72,
+          "writeOnly": true
+        }
+      },
+      "required": [
+        "username",
+        "role",
+        "employeeId",
+        "password"
+      ]
+    },
+    "AccountPatch": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "role": {
+          "$ref": "#/components/schemas/Role"
+        },
+        "employeeId": {
+          "anyOf": [
+            {
+              "$ref": "#/components/schemas/Id"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "enabled": {
+          "type": "boolean"
+        }
+      },
+      "required": [],
+      "minProperties": 1
+    },
+    "PasswordReset": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "newPassword": {
+          "type": "string",
+          "minLength": 8,
+          "maxLength": 72,
+          "writeOnly": true
+        }
+      },
+      "required": [
+        "newPassword"
+      ]
+    },
+    "Audit": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "$ref": "#/components/schemas/Id"
+        },
+        "actorId": {
+          "anyOf": [
+            {
+              "$ref": "#/components/schemas/Id"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "action": {
+          "type": "string"
+        },
+        "resourceType": {
+          "type": "string"
+        },
+        "resourceId": {
+          "anyOf": [
+            {
+              "$ref": "#/components/schemas/Id"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "requestId": {
+          "type": "string"
+        },
+        "result": {
+          "type": "string"
+        },
+        "createdAt": {
+          "$ref": "#/components/schemas/Time"
+        }
+      },
+      "required": [
+        "id",
+        "actorId",
+        "action",
+        "resourceType",
+        "resourceId",
+        "requestId",
+        "result",
+        "createdAt"
+      ]
+    },
+    "Backup": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "$ref": "#/components/schemas/Id"
+        },
+        "status": {
+          "$ref": "#/components/schemas/BackupStatus"
+        },
+        "fileName": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "sizeBytes": {
+          "anyOf": [
+            {
+              "$ref": "#/components/schemas/Count"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "checksum": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "createdAt": {
+          "$ref": "#/components/schemas/Time"
+        },
+        "finishedAt": {
+          "anyOf": [
+            {
+              "$ref": "#/components/schemas/Time"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "id",
+        "status",
+        "fileName",
+        "sizeBytes",
+        "checksum",
+        "createdAt",
+        "finishedAt"
+      ]
+    },
+    "Question": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "question": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 500
+        }
+      },
+      "required": [
+        "question"
+      ]
+    },
+    "RiskRequest": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "employeeId": {
+          "$ref": "#/components/schemas/Id"
+        },
+        "month": {
+          "$ref": "#/components/schemas/Month"
+        }
+      },
+      "required": [
+        "employeeId",
+        "month"
+      ]
+    },
+    "AiUsage": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "model": {
+          "type": "string"
+        },
+        "promptVersion": {
+          "type": "string"
+        },
+        "elapsedMs": {
+          "$ref": "#/components/schemas/Count"
+        },
+        "tokens": {
+          "anyOf": [
+            {
+              "$ref": "#/components/schemas/Count"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "model",
+        "promptVersion",
+        "elapsedMs",
+        "tokens"
+      ]
+    },
+    "QueryPlan": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "template": {
+          "$ref": "#/components/schemas/QueryTemplate"
+        },
+        "departmentCode": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "quarter": {
+          "anyOf": [
+            {
+              "$ref": "#/components/schemas/Quarter"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "minGrade": {
+          "anyOf": [
+            {
+              "$ref": "#/components/schemas/Grade"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "hiredWithinYears": {
+          "anyOf": [
+            {
+              "$ref": "#/components/schemas/Years"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "template",
+        "departmentCode",
+        "quarter",
+        "minGrade",
+        "hiredWithinYears"
+      ]
+    },
+    "InternalQuery": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "question": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 500
+        },
+        "allowedDepartmentCodes": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "defaultQuarter": {
+          "$ref": "#/components/schemas/Quarter"
+        }
+      },
+      "required": [
+        "question",
+        "allowedDepartmentCodes",
+        "defaultQuarter"
+      ]
+    },
+    "InternalQueryResult": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "intent": {
+          "$ref": "#/components/schemas/QueryPlan"
+        },
+        "usage": {
+          "$ref": "#/components/schemas/AiUsage"
+        }
+      },
+      "required": [
+        "intent",
+        "usage"
+      ]
+    },
+    "QueryRow": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "employeeRef": {
+          "type": "string"
+        },
+        "departmentCode": {
+          "type": "string"
+        },
+        "quarter": {
+          "$ref": "#/components/schemas/Quarter"
+        },
+        "grade": {
+          "$ref": "#/components/schemas/Grade"
+        },
+        "yearsOfService": {
+          "$ref": "#/components/schemas/NonnegativeRatio"
+        }
+      },
+      "required": [
+        "employeeRef",
+        "departmentCode",
+        "quarter",
+        "grade",
+        "yearsOfService"
+      ]
+    },
+    "QueryResult": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "sqlTemplate": {
+          "type": "string"
+        },
+        "rows": {
+          "type": "array",
+          "items": {
+            "$ref": "#/components/schemas/QueryRow"
+          },
+          "maxItems": 100
+        },
+        "usage": {
+          "$ref": "#/components/schemas/AiUsage"
+        }
+      },
+      "required": [
+        "sqlTemplate",
+        "rows",
+        "usage"
+      ]
+    },
+    "InternalRisk": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "employeeRef": {
+          "type": "string"
+        },
+        "month": {
+          "$ref": "#/components/schemas/Month"
+        },
+        "absentDays": {
+          "$ref": "#/components/schemas/Count"
+        },
+        "lateDays": {
+          "$ref": "#/components/schemas/Count"
+        },
+        "scoreChange": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "salaryTrend": {
+          "$ref": "#/components/schemas/SalaryTrend"
+        }
+      },
+      "required": [
+        "employeeRef",
+        "month",
+        "absentDays",
+        "lateDays",
+        "scoreChange",
+        "salaryTrend"
+      ]
+    },
+    "InternalRiskResult": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "employeeRef": {
+          "type": "string"
+        },
+        "month": {
+          "$ref": "#/components/schemas/Month"
+        },
+        "riskScore": {
+          "$ref": "#/components/schemas/Score"
+        },
+        "signals": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "recommendation": {
+          "type": "string"
+        },
+        "usage": {
+          "$ref": "#/components/schemas/AiUsage"
+        }
+      },
+      "required": [
+        "employeeRef",
+        "month",
+        "riskScore",
+        "signals",
+        "recommendation",
+        "usage"
+      ]
+    },
+    "Suggestion": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "$ref": "#/components/schemas/Id"
+        },
+        "employeeRef": {
+          "type": "string"
+        },
+        "month": {
+          "$ref": "#/components/schemas/Month"
+        },
+        "riskScore": {
+          "$ref": "#/components/schemas/Score"
+        },
+        "signals": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "recommendation": {
+          "type": "string"
+        },
+        "status": {
+          "$ref": "#/components/schemas/SuggestionStatus"
+        },
+        "reviewedBy": {
+          "anyOf": [
+            {
+              "$ref": "#/components/schemas/Id"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "reviewNote": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "id",
+        "employeeRef",
+        "month",
+        "riskScore",
+        "signals",
+        "recommendation",
+        "status",
+        "reviewedBy",
+        "reviewNote"
+      ]
+    },
+    "AdviceRequest": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "mode": {
+          "$ref": "#/components/schemas/AdviceMode"
+        },
+        "input": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 6000
+        }
+      },
+      "required": [
+        "mode",
+        "input"
+      ]
+    },
+    "AdviceResult": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "explanation": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 6000
+        },
+        "suggestedSql": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "usage": {
+          "$ref": "#/components/schemas/AiUsage"
+        }
+      },
+      "required": [
+        "explanation",
+        "suggestedSql",
+        "usage"
+      ]
+    },
+    "Error": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "code": {
+          "$ref": "#/components/schemas/ErrorCode"
+        },
+        "message": {
+          "type": "string"
+        },
+        "data": {
+          "anyOf": [
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "fieldErrors": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/FieldError"
+                  }
+                }
+              },
+              "required": [
+                "fieldErrors"
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "requestId": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "code",
+        "message",
+        "data",
+        "requestId"
+      ]
+    },
+    "HealthResponse": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "code": {
+          "type": "string",
+          "const": "OK"
+        },
+        "message": {
+          "type": "string"
+        },
+        "data": {
+          "$ref": "#/components/schemas/Health"
+        },
+        "requestId": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "code",
+        "message",
+        "data",
+        "requestId"
+      ]
+    },
+    "CsrfResponse": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "code": {
+          "type": "string",
+          "const": "OK"
+        },
+        "message": {
+          "type": "string"
+        },
+        "data": {
+          "$ref": "#/components/schemas/Csrf"
+        },
+        "requestId": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "code",
+        "message",
+        "data",
+        "requestId"
+      ]
+    },
+    "SessionUserResponse": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "code": {
+          "type": "string",
+          "const": "OK"
+        },
+        "message": {
+          "type": "string"
+        },
+        "data": {
+          "$ref": "#/components/schemas/SessionUser"
+        },
+        "requestId": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "code",
+        "message",
+        "data",
+        "requestId"
+      ]
+    },
+    "DirectoryOptionsResponse": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "code": {
+          "type": "string",
+          "const": "OK"
+        },
+        "message": {
+          "type": "string"
+        },
+        "data": {
+          "$ref": "#/components/schemas/DirectoryOptions"
+        },
+        "requestId": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "code",
+        "message",
+        "data",
+        "requestId"
+      ]
+    },
+    "PageDepartment": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "items": {
+          "type": "array",
+          "items": {
+            "$ref": "#/components/schemas/Department"
+          }
+        },
+        "page": {
+          "$ref": "#/components/schemas/PageNumber"
+        },
+        "size": {
+          "$ref": "#/components/schemas/PageSize"
+        },
+        "total": {
+          "$ref": "#/components/schemas/Count"
+        }
+      },
+      "required": [
+        "items",
+        "page",
+        "size",
+        "total"
+      ]
+    },
+    "PageDepartmentResponse": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "code": {
+          "type": "string",
+          "const": "OK"
+        },
+        "message": {
+          "type": "string"
+        },
+        "data": {
+          "$ref": "#/components/schemas/PageDepartment"
+        },
+        "requestId": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "code",
+        "message",
+        "data",
+        "requestId"
+      ]
+    },
+    "DepartmentResponse": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "code": {
+          "type": "string",
+          "const": "OK"
+        },
+        "message": {
+          "type": "string"
+        },
+        "data": {
+          "$ref": "#/components/schemas/Department"
+        },
+        "requestId": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "code",
+        "message",
+        "data",
+        "requestId"
+      ]
+    },
+    "PagePosition": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "items": {
+          "type": "array",
+          "items": {
+            "$ref": "#/components/schemas/Position"
+          }
+        },
+        "page": {
+          "$ref": "#/components/schemas/PageNumber"
+        },
+        "size": {
+          "$ref": "#/components/schemas/PageSize"
+        },
+        "total": {
+          "$ref": "#/components/schemas/Count"
+        }
+      },
+      "required": [
+        "items",
+        "page",
+        "size",
+        "total"
+      ]
+    },
+    "PagePositionResponse": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "code": {
+          "type": "string",
+          "const": "OK"
+        },
+        "message": {
+          "type": "string"
+        },
+        "data": {
+          "$ref": "#/components/schemas/PagePosition"
+        },
+        "requestId": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "code",
+        "message",
+        "data",
+        "requestId"
+      ]
+    },
+    "PositionResponse": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "code": {
+          "type": "string",
+          "const": "OK"
+        },
+        "message": {
+          "type": "string"
+        },
+        "data": {
+          "$ref": "#/components/schemas/Position"
+        },
+        "requestId": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "code",
+        "message",
+        "data",
+        "requestId"
+      ]
+    },
+    "PageEmployee": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "items": {
+          "type": "array",
+          "items": {
+            "$ref": "#/components/schemas/Employee"
+          }
+        },
+        "page": {
+          "$ref": "#/components/schemas/PageNumber"
+        },
+        "size": {
+          "$ref": "#/components/schemas/PageSize"
+        },
+        "total": {
+          "$ref": "#/components/schemas/Count"
+        }
+      },
+      "required": [
+        "items",
+        "page",
+        "size",
+        "total"
+      ]
+    },
+    "PageEmployeeResponse": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "code": {
+          "type": "string",
+          "const": "OK"
+        },
+        "message": {
+          "type": "string"
+        },
+        "data": {
+          "$ref": "#/components/schemas/PageEmployee"
+        },
+        "requestId": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "code",
+        "message",
+        "data",
+        "requestId"
+      ]
+    },
+    "EmployeeResponse": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "code": {
+          "type": "string",
+          "const": "OK"
+        },
+        "message": {
+          "type": "string"
+        },
+        "data": {
+          "$ref": "#/components/schemas/Employee"
+        },
+        "requestId": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "code",
+        "message",
+        "data",
+        "requestId"
+      ]
+    },
+    "PageContract": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "items": {
+          "type": "array",
+          "items": {
+            "$ref": "#/components/schemas/Contract"
+          }
+        },
+        "page": {
+          "$ref": "#/components/schemas/PageNumber"
+        },
+        "size": {
+          "$ref": "#/components/schemas/PageSize"
+        },
+        "total": {
+          "$ref": "#/components/schemas/Count"
+        }
+      },
+      "required": [
+        "items",
+        "page",
+        "size",
+        "total"
+      ]
+    },
+    "PageContractResponse": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "code": {
+          "type": "string",
+          "const": "OK"
+        },
+        "message": {
+          "type": "string"
+        },
+        "data": {
+          "$ref": "#/components/schemas/PageContract"
+        },
+        "requestId": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "code",
+        "message",
+        "data",
+        "requestId"
+      ]
+    },
+    "ContractResponse": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "code": {
+          "type": "string",
+          "const": "OK"
+        },
+        "message": {
+          "type": "string"
+        },
+        "data": {
+          "$ref": "#/components/schemas/Contract"
+        },
+        "requestId": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "code",
+        "message",
+        "data",
+        "requestId"
+      ]
+    },
+    "PageTransfer": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "items": {
+          "type": "array",
+          "items": {
+            "$ref": "#/components/schemas/Transfer"
+          }
+        },
+        "page": {
+          "$ref": "#/components/schemas/PageNumber"
+        },
+        "size": {
+          "$ref": "#/components/schemas/PageSize"
+        },
+        "total": {
+          "$ref": "#/components/schemas/Count"
+        }
+      },
+      "required": [
+        "items",
+        "page",
+        "size",
+        "total"
+      ]
+    },
+    "PageTransferResponse": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "code": {
+          "type": "string",
+          "const": "OK"
+        },
+        "message": {
+          "type": "string"
+        },
+        "data": {
+          "$ref": "#/components/schemas/PageTransfer"
+        },
+        "requestId": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "code",
+        "message",
+        "data",
+        "requestId"
+      ]
+    },
+    "TransferResponse": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "code": {
+          "type": "string",
+          "const": "OK"
+        },
+        "message": {
+          "type": "string"
+        },
+        "data": {
+          "$ref": "#/components/schemas/Transfer"
+        },
+        "requestId": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "code",
+        "message",
+        "data",
+        "requestId"
+      ]
+    },
+    "PageAttendance": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "items": {
+          "type": "array",
+          "items": {
+            "$ref": "#/components/schemas/Attendance"
+          }
+        },
+        "page": {
+          "$ref": "#/components/schemas/PageNumber"
+        },
+        "size": {
+          "$ref": "#/components/schemas/PageSize"
+        },
+        "total": {
+          "$ref": "#/components/schemas/Count"
+        }
+      },
+      "required": [
+        "items",
+        "page",
+        "size",
+        "total"
+      ]
+    },
+    "PageAttendanceResponse": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "code": {
+          "type": "string",
+          "const": "OK"
+        },
+        "message": {
+          "type": "string"
+        },
+        "data": {
+          "$ref": "#/components/schemas/PageAttendance"
+        },
+        "requestId": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "code",
+        "message",
+        "data",
+        "requestId"
+      ]
+    },
+    "AttendanceResponse": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "code": {
+          "type": "string",
+          "const": "OK"
+        },
+        "message": {
+          "type": "string"
+        },
+        "data": {
+          "$ref": "#/components/schemas/Attendance"
+        },
+        "requestId": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "code",
+        "message",
+        "data",
+        "requestId"
+      ]
+    },
+    "PageLeave": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "items": {
+          "type": "array",
+          "items": {
+            "$ref": "#/components/schemas/Leave"
+          }
+        },
+        "page": {
+          "$ref": "#/components/schemas/PageNumber"
+        },
+        "size": {
+          "$ref": "#/components/schemas/PageSize"
+        },
+        "total": {
+          "$ref": "#/components/schemas/Count"
+        }
+      },
+      "required": [
+        "items",
+        "page",
+        "size",
+        "total"
+      ]
+    },
+    "PageLeaveResponse": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "code": {
+          "type": "string",
+          "const": "OK"
+        },
+        "message": {
+          "type": "string"
+        },
+        "data": {
+          "$ref": "#/components/schemas/PageLeave"
+        },
+        "requestId": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "code",
+        "message",
+        "data",
+        "requestId"
+      ]
+    },
+    "LeaveResponse": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "code": {
+          "type": "string",
+          "const": "OK"
+        },
+        "message": {
+          "type": "string"
+        },
+        "data": {
+          "$ref": "#/components/schemas/Leave"
+        },
+        "requestId": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "code",
+        "message",
+        "data",
+        "requestId"
+      ]
+    },
+    "PageSalary": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "items": {
+          "type": "array",
+          "items": {
+            "$ref": "#/components/schemas/Salary"
+          }
+        },
+        "page": {
+          "$ref": "#/components/schemas/PageNumber"
+        },
+        "size": {
+          "$ref": "#/components/schemas/PageSize"
+        },
+        "total": {
+          "$ref": "#/components/schemas/Count"
+        }
+      },
+      "required": [
+        "items",
+        "page",
+        "size",
+        "total"
+      ]
+    },
+    "PageSalaryResponse": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "code": {
+          "type": "string",
+          "const": "OK"
+        },
+        "message": {
+          "type": "string"
+        },
+        "data": {
+          "$ref": "#/components/schemas/PageSalary"
+        },
+        "requestId": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "code",
+        "message",
+        "data",
+        "requestId"
+      ]
+    },
+    "SalaryResponse": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "code": {
+          "type": "string",
+          "const": "OK"
+        },
+        "message": {
+          "type": "string"
+        },
+        "data": {
+          "$ref": "#/components/schemas/Salary"
+        },
+        "requestId": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "code",
+        "message",
+        "data",
+        "requestId"
+      ]
+    },
+    "PayrollReceiptResponse": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "code": {
+          "type": "string",
+          "const": "OK"
+        },
+        "message": {
+          "type": "string"
+        },
+        "data": {
+          "$ref": "#/components/schemas/PayrollReceipt"
+        },
+        "requestId": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "code",
+        "message",
+        "data",
+        "requestId"
+      ]
+    },
+    "PagePerformance": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "items": {
+          "type": "array",
+          "items": {
+            "$ref": "#/components/schemas/Performance"
+          }
+        },
+        "page": {
+          "$ref": "#/components/schemas/PageNumber"
+        },
+        "size": {
+          "$ref": "#/components/schemas/PageSize"
+        },
+        "total": {
+          "$ref": "#/components/schemas/Count"
+        }
+      },
+      "required": [
+        "items",
+        "page",
+        "size",
+        "total"
+      ]
+    },
+    "PagePerformanceResponse": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "code": {
+          "type": "string",
+          "const": "OK"
+        },
+        "message": {
+          "type": "string"
+        },
+        "data": {
+          "$ref": "#/components/schemas/PagePerformance"
+        },
+        "requestId": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "code",
+        "message",
+        "data",
+        "requestId"
+      ]
+    },
+    "PerformanceResponse": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "code": {
+          "type": "string",
+          "const": "OK"
+        },
+        "message": {
+          "type": "string"
+        },
+        "data": {
+          "$ref": "#/components/schemas/Performance"
+        },
+        "requestId": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "code",
+        "message",
+        "data",
+        "requestId"
+      ]
+    },
+    "PageTraining": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "items": {
+          "type": "array",
+          "items": {
+            "$ref": "#/components/schemas/Training"
+          }
+        },
+        "page": {
+          "$ref": "#/components/schemas/PageNumber"
+        },
+        "size": {
+          "$ref": "#/components/schemas/PageSize"
+        },
+        "total": {
+          "$ref": "#/components/schemas/Count"
+        }
+      },
+      "required": [
+        "items",
+        "page",
+        "size",
+        "total"
+      ]
+    },
+    "PageTrainingResponse": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "code": {
+          "type": "string",
+          "const": "OK"
+        },
+        "message": {
+          "type": "string"
+        },
+        "data": {
+          "$ref": "#/components/schemas/PageTraining"
+        },
+        "requestId": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "code",
+        "message",
+        "data",
+        "requestId"
+      ]
+    },
+    "TrainingResponse": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "code": {
+          "type": "string",
+          "const": "OK"
+        },
+        "message": {
+          "type": "string"
+        },
+        "data": {
+          "$ref": "#/components/schemas/Training"
+        },
+        "requestId": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "code",
+        "message",
+        "data",
+        "requestId"
+      ]
+    },
+    "PageEnrollment": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "items": {
+          "type": "array",
+          "items": {
+            "$ref": "#/components/schemas/Enrollment"
+          }
+        },
+        "page": {
+          "$ref": "#/components/schemas/PageNumber"
+        },
+        "size": {
+          "$ref": "#/components/schemas/PageSize"
+        },
+        "total": {
+          "$ref": "#/components/schemas/Count"
+        }
+      },
+      "required": [
+        "items",
+        "page",
+        "size",
+        "total"
+      ]
+    },
+    "PageEnrollmentResponse": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "code": {
+          "type": "string",
+          "const": "OK"
+        },
+        "message": {
+          "type": "string"
+        },
+        "data": {
+          "$ref": "#/components/schemas/PageEnrollment"
+        },
+        "requestId": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "code",
+        "message",
+        "data",
+        "requestId"
+      ]
+    },
+    "EnrollmentResponse": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "code": {
+          "type": "string",
+          "const": "OK"
+        },
+        "message": {
+          "type": "string"
+        },
+        "data": {
+          "$ref": "#/components/schemas/Enrollment"
+        },
+        "requestId": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "code",
+        "message",
+        "data",
+        "requestId"
+      ]
+    },
+    "PagePayrollReport": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "items": {
+          "type": "array",
+          "items": {
+            "$ref": "#/components/schemas/PayrollReport"
+          }
+        },
+        "page": {
+          "$ref": "#/components/schemas/PageNumber"
+        },
+        "size": {
+          "$ref": "#/components/schemas/PageSize"
+        },
+        "total": {
+          "$ref": "#/components/schemas/Count"
+        }
+      },
+      "required": [
+        "items",
+        "page",
+        "size",
+        "total"
+      ]
+    },
+    "PagePayrollReportResponse": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "code": {
+          "type": "string",
+          "const": "OK"
+        },
+        "message": {
+          "type": "string"
+        },
+        "data": {
+          "$ref": "#/components/schemas/PagePayrollReport"
+        },
+        "requestId": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "code",
+        "message",
+        "data",
+        "requestId"
+      ]
+    },
+    "PageAttendanceReport": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "items": {
+          "type": "array",
+          "items": {
+            "$ref": "#/components/schemas/AttendanceReport"
+          }
+        },
+        "page": {
+          "$ref": "#/components/schemas/PageNumber"
+        },
+        "size": {
+          "$ref": "#/components/schemas/PageSize"
+        },
+        "total": {
+          "$ref": "#/components/schemas/Count"
+        }
+      },
+      "required": [
+        "items",
+        "page",
+        "size",
+        "total"
+      ]
+    },
+    "PageAttendanceReportResponse": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "code": {
+          "type": "string",
+          "const": "OK"
+        },
+        "message": {
+          "type": "string"
+        },
+        "data": {
+          "$ref": "#/components/schemas/PageAttendanceReport"
+        },
+        "requestId": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "code",
+        "message",
+        "data",
+        "requestId"
+      ]
+    },
+    "PagePerformanceReport": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "items": {
+          "type": "array",
+          "items": {
+            "$ref": "#/components/schemas/PerformanceReport"
+          }
+        },
+        "page": {
+          "$ref": "#/components/schemas/PageNumber"
+        },
+        "size": {
+          "$ref": "#/components/schemas/PageSize"
+        },
+        "total": {
+          "$ref": "#/components/schemas/Count"
+        }
+      },
+      "required": [
+        "items",
+        "page",
+        "size",
+        "total"
+      ]
+    },
+    "PagePerformanceReportResponse": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "code": {
+          "type": "string",
+          "const": "OK"
+        },
+        "message": {
+          "type": "string"
+        },
+        "data": {
+          "$ref": "#/components/schemas/PagePerformanceReport"
+        },
+        "requestId": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "code",
+        "message",
+        "data",
+        "requestId"
+      ]
+    },
+    "PageTurnoverReport": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "items": {
+          "type": "array",
+          "items": {
+            "$ref": "#/components/schemas/TurnoverReport"
+          }
+        },
+        "page": {
+          "$ref": "#/components/schemas/PageNumber"
+        },
+        "size": {
+          "$ref": "#/components/schemas/PageSize"
+        },
+        "total": {
+          "$ref": "#/components/schemas/Count"
+        }
+      },
+      "required": [
+        "items",
+        "page",
+        "size",
+        "total"
+      ]
+    },
+    "PageTurnoverReportResponse": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "code": {
+          "type": "string",
+          "const": "OK"
+        },
+        "message": {
+          "type": "string"
+        },
+        "data": {
+          "$ref": "#/components/schemas/PageTurnoverReport"
+        },
+        "requestId": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "code",
+        "message",
+        "data",
+        "requestId"
+      ]
+    },
+    "PageAccount": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "items": {
+          "type": "array",
+          "items": {
+            "$ref": "#/components/schemas/Account"
+          }
+        },
+        "page": {
+          "$ref": "#/components/schemas/PageNumber"
+        },
+        "size": {
+          "$ref": "#/components/schemas/PageSize"
+        },
+        "total": {
+          "$ref": "#/components/schemas/Count"
+        }
+      },
+      "required": [
+        "items",
+        "page",
+        "size",
+        "total"
+      ]
+    },
+    "PageAccountResponse": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "code": {
+          "type": "string",
+          "const": "OK"
+        },
+        "message": {
+          "type": "string"
+        },
+        "data": {
+          "$ref": "#/components/schemas/PageAccount"
+        },
+        "requestId": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "code",
+        "message",
+        "data",
+        "requestId"
+      ]
+    },
+    "AccountResponse": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "code": {
+          "type": "string",
+          "const": "OK"
+        },
+        "message": {
+          "type": "string"
+        },
+        "data": {
+          "$ref": "#/components/schemas/Account"
+        },
+        "requestId": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "code",
+        "message",
+        "data",
+        "requestId"
+      ]
+    },
+    "PageAudit": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "items": {
+          "type": "array",
+          "items": {
+            "$ref": "#/components/schemas/Audit"
+          }
+        },
+        "page": {
+          "$ref": "#/components/schemas/PageNumber"
+        },
+        "size": {
+          "$ref": "#/components/schemas/PageSize"
+        },
+        "total": {
+          "$ref": "#/components/schemas/Count"
+        }
+      },
+      "required": [
+        "items",
+        "page",
+        "size",
+        "total"
+      ]
+    },
+    "PageAuditResponse": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "code": {
+          "type": "string",
+          "const": "OK"
+        },
+        "message": {
+          "type": "string"
+        },
+        "data": {
+          "$ref": "#/components/schemas/PageAudit"
+        },
+        "requestId": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "code",
+        "message",
+        "data",
+        "requestId"
+      ]
+    },
+    "PageBackup": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "items": {
+          "type": "array",
+          "items": {
+            "$ref": "#/components/schemas/Backup"
+          }
+        },
+        "page": {
+          "$ref": "#/components/schemas/PageNumber"
+        },
+        "size": {
+          "$ref": "#/components/schemas/PageSize"
+        },
+        "total": {
+          "$ref": "#/components/schemas/Count"
+        }
+      },
+      "required": [
+        "items",
+        "page",
+        "size",
+        "total"
+      ]
+    },
+    "PageBackupResponse": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "code": {
+          "type": "string",
+          "const": "OK"
+        },
+        "message": {
+          "type": "string"
+        },
+        "data": {
+          "$ref": "#/components/schemas/PageBackup"
+        },
+        "requestId": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "code",
+        "message",
+        "data",
+        "requestId"
+      ]
+    },
+    "BackupResponse": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "code": {
+          "type": "string",
+          "const": "OK"
+        },
+        "message": {
+          "type": "string"
+        },
+        "data": {
+          "$ref": "#/components/schemas/Backup"
+        },
+        "requestId": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "code",
+        "message",
+        "data",
+        "requestId"
+      ]
+    },
+    "QueryResultResponse": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "code": {
+          "type": "string",
+          "const": "OK"
+        },
+        "message": {
+          "type": "string"
+        },
+        "data": {
+          "$ref": "#/components/schemas/QueryResult"
+        },
+        "requestId": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "code",
+        "message",
+        "data",
+        "requestId"
+      ]
+    },
+    "SuggestionResponse": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "code": {
+          "type": "string",
+          "const": "OK"
+        },
+        "message": {
+          "type": "string"
+        },
+        "data": {
+          "$ref": "#/components/schemas/Suggestion"
+        },
+        "requestId": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "code",
+        "message",
+        "data",
+        "requestId"
+      ]
+    },
+    "PageSuggestion": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "items": {
+          "type": "array",
+          "items": {
+            "$ref": "#/components/schemas/Suggestion"
+          }
+        },
+        "page": {
+          "$ref": "#/components/schemas/PageNumber"
+        },
+        "size": {
+          "$ref": "#/components/schemas/PageSize"
+        },
+        "total": {
+          "$ref": "#/components/schemas/Count"
+        }
+      },
+      "required": [
+        "items",
+        "page",
+        "size",
+        "total"
+      ]
+    },
+    "PageSuggestionResponse": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "code": {
+          "type": "string",
+          "const": "OK"
+        },
+        "message": {
+          "type": "string"
+        },
+        "data": {
+          "$ref": "#/components/schemas/PageSuggestion"
+        },
+        "requestId": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "code",
+        "message",
+        "data",
+        "requestId"
+      ]
+    },
+    "AdviceResultResponse": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "code": {
+          "type": "string",
+          "const": "OK"
+        },
+        "message": {
+          "type": "string"
+        },
+        "data": {
+          "$ref": "#/components/schemas/AdviceResult"
+        },
+        "requestId": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "code",
+        "message",
+        "data",
+        "requestId"
+      ]
+    },
+    "AIHealthResponse": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "code": {
+          "type": "string",
+          "const": "OK"
+        },
+        "message": {
+          "type": "string"
+        },
+        "data": {
+          "$ref": "#/components/schemas/AIHealth"
+        },
+        "requestId": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "code",
+        "message",
+        "data",
+        "requestId"
+      ]
+    },
+    "InternalQueryResultResponse": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "code": {
+          "type": "string",
+          "const": "OK"
+        },
+        "message": {
+          "type": "string"
+        },
+        "data": {
+          "$ref": "#/components/schemas/InternalQueryResult"
+        },
+        "requestId": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "code",
+        "message",
+        "data",
+        "requestId"
+      ]
+    },
+    "InternalRiskResultResponse": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "code": {
+          "type": "string",
+          "const": "OK"
+        },
+        "message": {
+          "type": "string"
+        },
+        "data": {
+          "$ref": "#/components/schemas/InternalRiskResult"
+        },
+        "requestId": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "code",
+        "message",
+        "data",
+        "requestId"
+      ]
+    }
+  }
+}
