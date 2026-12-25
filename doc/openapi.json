@@ -1,0 +1,3380 @@
+{
+  "openapi": "3.1.0",
+  "info": {"title":"员工管理系统联调 API","version":"1.0.0","description":"公共与内部接口。业务权限、数据规则、状态与联调样例见联调契约.md。"},
+  "servers": [{"url":"http://localhost:8080","description":"本地后端"}],
+  "paths": {
+    "/api/v1/health": {
+      "get": {
+        "operationId": "health",
+        "summary": "后端就绪检查",
+        "tags": ["health"],
+        "security": [],
+        "parameters": [{"name":"X-Request-Id","in":"header","required":false,"schema":{"type":"string","maxLength":128}}],
+        "responses": {
+          "200": {
+            "description": "操作成功",
+            "headers": {"X-Request-Id":{"description":"本次请求的追踪标识","schema":{"type":"string"}}},
+            "content": {"application/json":{"schema":{"$ref":"#/components/schemas/HealthResponse"}}}
+          },
+          "500": {"$ref":"#/components/responses/Error500"},
+          "503": {"$ref":"#/components/responses/Error503"}
+        }
+      }
+    },
+    "/api/v1/auth/csrf": {
+      "get": {
+        "operationId": "getCsrf",
+        "summary": "获取会话绑定的 CSRF token",
+        "tags": ["auth"],
+        "security": [],
+        "parameters": [{"name":"X-Request-Id","in":"header","required":false,"schema":{"type":"string","maxLength":128}}],
+        "responses": {
+          "200": {
+            "description": "操作成功",
+            "headers": {"X-Request-Id":{"description":"本次请求的追踪标识","schema":{"type":"string"}}},
+            "content": {"application/json":{"schema":{"$ref":"#/components/schemas/CsrfResponse"}}}
+          },
+          "500": {"$ref":"#/components/responses/Error500"},
+          "503": {"$ref":"#/components/responses/Error503"}
+        }
+      }
+    },
+    "/api/v1/auth/login": {
+      "post": {
+        "operationId": "login",
+        "summary": "登录并轮换会话",
+        "tags": ["auth"],
+        "security": [{"SessionCookie":[],"CsrfToken":[]}],
+        "parameters": [{"name":"X-Request-Id","in":"header","required":false,"schema":{"type":"string","maxLength":128}}],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {"schema":{"$ref":"#/components/schemas/Login"},"example":{"username":"demo_employee","password":"example-passphrase"}}
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "操作成功",
+            "headers": {"X-Request-Id":{"description":"本次请求的追踪标识","schema":{"type":"string"}}},
+            "content": {"application/json":{"schema":{"$ref":"#/components/schemas/SessionUserResponse"}}}
+          },
+          "400": {"$ref":"#/components/responses/Error400"},
+          "401": {"$ref":"#/components/responses/Error401"},
+          "403": {"$ref":"#/components/responses/Error403"},
+          "500": {"$ref":"#/components/responses/Error500"},
+          "503": {"$ref":"#/components/responses/Error503"}
+        }
+      }
+    },
+    "/api/v1/auth/me": {
+      "get": {
+        "operationId": "getSession",
+        "summary": "会话用户及功能开关",
+        "tags": ["auth"],
+        "security": [{"SessionCookie":[]}],
+        "x-roles": ["ADMIN","HR_STAFF","HR_LEAD","MANAGER","EMPLOYEE"],
+        "parameters": [{"name":"X-Request-Id","in":"header","required":false,"schema":{"type":"string","maxLength":128}}],
+        "responses": {
+          "200": {
+            "description": "操作成功",
+            "headers": {"X-Request-Id":{"description":"本次请求的追踪标识","schema":{"type":"string"}}},
+            "content": {
+              "application/json": {
+                "schema": {"$ref":"#/components/schemas/SessionUserResponse"},
+                "example": {
+                  "code": "OK",
+                  "message": "",
+                  "data": {"id":5,"username":"demo_employee","role":"EMPLOYEE","employeeId":1,"departmentId":1,"aiEnabled":false},
+                  "requestId": "example-request"
+                }
+              }
+            }
+          },
+          "401": {"$ref":"#/components/responses/Error401"},
+          "403": {"$ref":"#/components/responses/Error403"},
+          "500": {"$ref":"#/components/responses/Error500"},
+          "503": {"$ref":"#/components/responses/Error503"}
+        }
+      }
+    },
+    "/api/v1/auth/logout": {
+      "post": {
+        "operationId": "logout",
+        "summary": "清除当前会话",
+        "tags": ["auth"],
+        "security": [{"SessionCookie":[],"CsrfToken":[]}],
+        "x-roles": ["ADMIN","HR_STAFF","HR_LEAD","MANAGER","EMPLOYEE"],
+        "parameters": [{"name":"X-Request-Id","in":"header","required":false,"schema":{"type":"string","maxLength":128}}],
+        "responses": {
+          "204": {"description":"操作成功","headers":{"X-Request-Id":{"description":"本次请求的追踪标识","schema":{"type":"string"}}}},
+          "401": {"$ref":"#/components/responses/Error401"},
+          "403": {"$ref":"#/components/responses/Error403"},
+          "409": {"$ref":"#/components/responses/Error409"},
+          "500": {"$ref":"#/components/responses/Error500"},
+          "503": {"$ref":"#/components/responses/Error503"}
+        }
+      }
+    },
+    "/api/v1/auth/change-password": {
+      "post": {
+        "operationId": "changePassword",
+        "summary": "修改当前账号密码并使旧会话失效",
+        "tags": ["auth"],
+        "security": [{"SessionCookie":[],"CsrfToken":[]}],
+        "x-roles": ["ADMIN","HR_STAFF","HR_LEAD","MANAGER","EMPLOYEE"],
+        "parameters": [{"name":"X-Request-Id","in":"header","required":false,"schema":{"type":"string","maxLength":128}}],
+        "requestBody": {"required":true,"content":{"application/json":{"schema":{"$ref":"#/components/schemas/PasswordChange"}}}},
+        "responses": {
+          "204": {"description":"操作成功","headers":{"X-Request-Id":{"description":"本次请求的追踪标识","schema":{"type":"string"}}}},
+          "400": {"$ref":"#/components/responses/Error400"},
+          "401": {"$ref":"#/components/responses/Error401"},
+          "403": {"$ref":"#/components/responses/Error403"},
+          "409": {"$ref":"#/components/responses/Error409"},
+          "500": {"$ref":"#/components/responses/Error500"},
+          "503": {"$ref":"#/components/responses/Error503"}
+        }
+      }
+    },
+    "/api/v1/directory/options": {
+      "get": {
+        "operationId": "directoryOptions",
+        "summary": "返回当前权限范围内的组织、职位与员工选择项",
+        "tags": ["directory"],
+        "security": [{"SessionCookie":[]}],
+        "x-roles": ["ADMIN","HR_STAFF","HR_LEAD","MANAGER"],
+        "parameters": [{"name":"X-Request-Id","in":"header","required":false,"schema":{"type":"string","maxLength":128}}],
+        "responses": {
+          "200": {
+            "description": "操作成功",
+            "headers": {"X-Request-Id":{"description":"本次请求的追踪标识","schema":{"type":"string"}}},
+            "content": {"application/json":{"schema":{"$ref":"#/components/schemas/DirectoryOptionsResponse"}}}
+          },
+          "401": {"$ref":"#/components/responses/Error401"},
+          "403": {"$ref":"#/components/responses/Error403"},
+          "500": {"$ref":"#/components/responses/Error500"},
+          "503": {"$ref":"#/components/responses/Error503"}
+        }
+      }
+    },
+    "/api/v1/departments": {
+      "get": {
+        "operationId": "listDepartments",
+        "summary": "查询部门",
+        "tags": ["departments"],
+        "security": [{"SessionCookie":[]}],
+        "x-roles": ["HR_STAFF","HR_LEAD","MANAGER"],
+        "parameters": [
+          {"name":"X-Request-Id","in":"header","required":false,"schema":{"type":"string","maxLength":128}},
+          {"in":"query","name":"status","required":false,"schema":{"$ref":"#/components/schemas/EnabledStatus"}},
+          {"in":"query","name":"page","required":false,"schema":{"$ref":"#/components/schemas/PageNumber"}},
+          {"in":"query","name":"size","required":false,"schema":{"$ref":"#/components/schemas/PageSize"}}
+        ],
+        "responses": {
+          "200": {
+            "description": "操作成功",
+            "headers": {"X-Request-Id":{"description":"本次请求的追踪标识","schema":{"type":"string"}}},
+            "content": {"application/json":{"schema":{"$ref":"#/components/schemas/PageDepartmentResponse"}}}
+          },
+          "400": {"$ref":"#/components/responses/Error400"},
+          "401": {"$ref":"#/components/responses/Error401"},
+          "403": {"$ref":"#/components/responses/Error403"},
+          "500": {"$ref":"#/components/responses/Error500"},
+          "503": {"$ref":"#/components/responses/Error503"}
+        }
+      },
+      "post": {
+        "operationId": "createDepartment",
+        "summary": "新增部门",
+        "tags": ["departments"],
+        "security": [{"SessionCookie":[],"CsrfToken":[]}],
+        "x-roles": ["HR_STAFF"],
+        "parameters": [{"name":"X-Request-Id","in":"header","required":false,"schema":{"type":"string","maxLength":128}}],
+        "requestBody": {"required":true,"content":{"application/json":{"schema":{"$ref":"#/components/schemas/DepartmentCreate"}}}},
+        "responses": {
+          "201": {
+            "description": "操作成功",
+            "headers": {"X-Request-Id":{"description":"本次请求的追踪标识","schema":{"type":"string"}}},
+            "content": {"application/json":{"schema":{"$ref":"#/components/schemas/DepartmentResponse"}}}
+          },
+          "400": {"$ref":"#/components/responses/Error400"},
+          "401": {"$ref":"#/components/responses/Error401"},
+          "403": {"$ref":"#/components/responses/Error403"},
+          "409": {"$ref":"#/components/responses/Error409"},
+          "500": {"$ref":"#/components/responses/Error500"},
+          "503": {"$ref":"#/components/responses/Error503"}
+        }
+      }
+    },
+    "/api/v1/departments/{id}": {
+      "patch": {
+        "operationId": "updateDepartment",
+        "summary": "更新部门、调整层级、绑定负责人或停用",
+        "tags": ["departments"],
+        "security": [{"SessionCookie":[],"CsrfToken":[]}],
+        "x-roles": ["HR_STAFF"],
+        "parameters": [
+          {"name":"X-Request-Id","in":"header","required":false,"schema":{"type":"string","maxLength":128}},
+          {"in":"path","name":"id","required":true,"schema":{"$ref":"#/components/schemas/Id"}}
+        ],
+        "requestBody": {"required":true,"content":{"application/json":{"schema":{"$ref":"#/components/schemas/DepartmentPatch"}}}},
+        "responses": {
+          "200": {
+            "description": "操作成功",
+            "headers": {"X-Request-Id":{"description":"本次请求的追踪标识","schema":{"type":"string"}}},
+            "content": {"application/json":{"schema":{"$ref":"#/components/schemas/DepartmentResponse"}}}
+          },
+          "400": {"$ref":"#/components/responses/Error400"},
+          "401": {"$ref":"#/components/responses/Error401"},
+          "403": {"$ref":"#/components/responses/Error403"},
+          "404": {"$ref":"#/components/responses/Error404"},
+          "409": {"$ref":"#/components/responses/Error409"},
+          "500": {"$ref":"#/components/responses/Error500"},
+          "503": {"$ref":"#/components/responses/Error503"}
+        }
+      }
+    },
+    "/api/v1/positions": {
+      "get": {
+        "operationId": "listPositions",
+        "summary": "查询职位",
+        "tags": ["positions"],
+        "security": [{"SessionCookie":[]}],
+        "x-roles": ["HR_STAFF","HR_LEAD","MANAGER"],
+        "parameters": [
+          {"name":"X-Request-Id","in":"header","required":false,"schema":{"type":"string","maxLength":128}},
+          {"in":"query","name":"status","required":false,"schema":{"$ref":"#/components/schemas/EnabledStatus"}},
+          {"in":"query","name":"page","required":false,"schema":{"$ref":"#/components/schemas/PageNumber"}},
+          {"in":"query","name":"size","required":false,"schema":{"$ref":"#/components/schemas/PageSize"}}
+        ],
+        "responses": {
+          "200": {
+            "description": "操作成功",
+            "headers": {"X-Request-Id":{"description":"本次请求的追踪标识","schema":{"type":"string"}}},
+            "content": {"application/json":{"schema":{"$ref":"#/components/schemas/PagePositionResponse"}}}
+          },
+          "400": {"$ref":"#/components/responses/Error400"},
+          "401": {"$ref":"#/components/responses/Error401"},
+          "403": {"$ref":"#/components/responses/Error403"},
+          "500": {"$ref":"#/components/responses/Error500"},
+          "503": {"$ref":"#/components/responses/Error503"}
+        }
+      },
+      "post": {
+        "operationId": "createPosition",
+        "summary": "新增职位",
+        "tags": ["positions"],
+        "security": [{"SessionCookie":[],"CsrfToken":[]}],
+        "x-roles": ["HR_STAFF"],
+        "parameters": [{"name":"X-Request-Id","in":"header","required":false,"schema":{"type":"string","maxLength":128}}],
+        "requestBody": {"required":true,"content":{"application/json":{"schema":{"$ref":"#/components/schemas/PositionCreate"}}}},
+        "responses": {
+          "201": {
+            "description": "操作成功",
+            "headers": {"X-Request-Id":{"description":"本次请求的追踪标识","schema":{"type":"string"}}},
+            "content": {"application/json":{"schema":{"$ref":"#/components/schemas/PositionResponse"}}}
+          },
+          "400": {"$ref":"#/components/responses/Error400"},
+          "401": {"$ref":"#/components/responses/Error401"},
+          "403": {"$ref":"#/components/responses/Error403"},
+          "409": {"$ref":"#/components/responses/Error409"},
+          "500": {"$ref":"#/components/responses/Error500"},
+          "503": {"$ref":"#/components/responses/Error503"}
+        }
+      }
+    },
+    "/api/v1/positions/{id}": {
+      "patch": {
+        "operationId": "updatePosition",
+        "summary": "更新职位或停用",
+        "tags": ["positions"],
+        "security": [{"SessionCookie":[],"CsrfToken":[]}],
+        "x-roles": ["HR_STAFF"],
+        "parameters": [
+          {"name":"X-Request-Id","in":"header","required":false,"schema":{"type":"string","maxLength":128}},
+          {"in":"path","name":"id","required":true,"schema":{"$ref":"#/components/schemas/Id"}}
+        ],
+        "requestBody": {"required":true,"content":{"application/json":{"schema":{"$ref":"#/components/schemas/PositionPatch"}}}},
+        "responses": {
+          "200": {
+            "description": "操作成功",
+            "headers": {"X-Request-Id":{"description":"本次请求的追踪标识","schema":{"type":"string"}}},
+            "content": {"application/json":{"schema":{"$ref":"#/components/schemas/PositionResponse"}}}
+          },
+          "400": {"$ref":"#/components/responses/Error400"},
+          "401": {"$ref":"#/components/responses/Error401"},
+          "403": {"$ref":"#/components/responses/Error403"},
+          "404": {"$ref":"#/components/responses/Error404"},
+          "409": {"$ref":"#/components/responses/Error409"},
+          "500": {"$ref":"#/components/responses/Error500"},
+          "503": {"$ref":"#/components/responses/Error503"}
+        }
+      }
+    },
+    "/api/v1/employees": {
+      "get": {
+        "operationId": "listEmployees",
+        "summary": "按权限搜索员工档案",
+        "tags": ["employees"],
+        "security": [{"SessionCookie":[]}],
+        "x-roles": ["HR_STAFF","HR_LEAD","MANAGER","EMPLOYEE"],
+        "parameters": [
+          {"name":"X-Request-Id","in":"header","required":false,"schema":{"type":"string","maxLength":128}},
+          {"in":"query","name":"departmentId","required":false,"schema":{"$ref":"#/components/schemas/Id"}},
+          {"in":"query","name":"status","required":false,"schema":{"$ref":"#/components/schemas/EmployeeStatus"}},
+          {"in":"query","name":"keyword","required":false,"schema":{"type":"string"}},
+          {"in":"query","name":"page","required":false,"schema":{"$ref":"#/components/schemas/PageNumber"}},
+          {"in":"query","name":"size","required":false,"schema":{"$ref":"#/components/schemas/PageSize"}}
+        ],
+        "responses": {
+          "200": {
+            "description": "操作成功",
+            "headers": {"X-Request-Id":{"description":"本次请求的追踪标识","schema":{"type":"string"}}},
+            "content": {"application/json":{"schema":{"$ref":"#/components/schemas/PageEmployeeResponse"}}}
+          },
+          "400": {"$ref":"#/components/responses/Error400"},
+          "401": {"$ref":"#/components/responses/Error401"},
+          "403": {"$ref":"#/components/responses/Error403"},
+          "500": {"$ref":"#/components/responses/Error500"},
+          "503": {"$ref":"#/components/responses/Error503"}
+        }
+      },
+      "post": {
+        "operationId": "createEmployee",
+        "summary": "入职建档并建立初始异动快照",
+        "tags": ["employees"],
+        "security": [{"SessionCookie":[],"CsrfToken":[]}],
+        "x-roles": ["HR_STAFF"],
+        "parameters": [{"name":"X-Request-Id","in":"header","required":false,"schema":{"type":"string","maxLength":128}}],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {"$ref":"#/components/schemas/EmployeeCreate"},
+              "example": {
+                "employeeNo": "E003",
+                "name": "演示员工",
+                "idNumber": "990000200001010010",
+                "departmentId": 1,
+                "positionId": 1,
+                "hireDate": "2026-07-01",
+                "basicSalary": "6000.00",
+                "positionSalary": "2000.00"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "操作成功",
+            "headers": {"X-Request-Id":{"description":"本次请求的追踪标识","schema":{"type":"string"}}},
+            "content": {"application/json":{"schema":{"$ref":"#/components/schemas/EmployeeResponse"}}}
+          },
+          "400": {"$ref":"#/components/responses/Error400"},
+          "401": {"$ref":"#/components/responses/Error401"},
+          "403": {"$ref":"#/components/responses/Error403"},
+          "409": {"$ref":"#/components/responses/Error409"},
+          "500": {"$ref":"#/components/responses/Error500"},
+          "503": {"$ref":"#/components/responses/Error503"}
+        }
+      }
+    },
+    "/api/v1/employees/{id}": {
+      "get": {
+        "operationId": "getEmployee",
+        "summary": "查看员工档案",
+        "tags": ["employees"],
+        "security": [{"SessionCookie":[]}],
+        "x-roles": ["HR_STAFF","HR_LEAD","MANAGER","EMPLOYEE"],
+        "parameters": [
+          {"name":"X-Request-Id","in":"header","required":false,"schema":{"type":"string","maxLength":128}},
+          {"in":"path","name":"id","required":true,"schema":{"$ref":"#/components/schemas/Id"}}
+        ],
+        "responses": {
+          "200": {
+            "description": "操作成功",
+            "headers": {"X-Request-Id":{"description":"本次请求的追踪标识","schema":{"type":"string"}}},
+            "content": {"application/json":{"schema":{"$ref":"#/components/schemas/EmployeeResponse"}}}
+          },
+          "401": {"$ref":"#/components/responses/Error401"},
+          "403": {"$ref":"#/components/responses/Error403"},
+          "404": {"$ref":"#/components/responses/Error404"},
+          "500": {"$ref":"#/components/responses/Error500"},
+          "503": {"$ref":"#/components/responses/Error503"}
+        }
+      },
+      "patch": {
+        "operationId": "updateEmployee",
+        "summary": "更新基础档案，岗位和薪酬走异动审批",
+        "tags": ["employees"],
+        "security": [{"SessionCookie":[],"CsrfToken":[]}],
+        "x-roles": ["HR_STAFF"],
+        "parameters": [
+          {"name":"X-Request-Id","in":"header","required":false,"schema":{"type":"string","maxLength":128}},
+          {"in":"path","name":"id","required":true,"schema":{"$ref":"#/components/schemas/Id"}}
+        ],
+        "requestBody": {"required":true,"content":{"application/json":{"schema":{"$ref":"#/components/schemas/EmployeePatch"}}}},
+        "responses": {
+          "200": {
+            "description": "操作成功",
+            "headers": {"X-Request-Id":{"description":"本次请求的追踪标识","schema":{"type":"string"}}},
+            "content": {"application/json":{"schema":{"$ref":"#/components/schemas/EmployeeResponse"}}}
+          },
+          "400": {"$ref":"#/components/responses/Error400"},
+          "401": {"$ref":"#/components/responses/Error401"},
+          "403": {"$ref":"#/components/responses/Error403"},
+          "404": {"$ref":"#/components/responses/Error404"},
+          "409": {"$ref":"#/components/responses/Error409"},
+          "500": {"$ref":"#/components/responses/Error500"},
+          "503": {"$ref":"#/components/responses/Error503"}
+        }
+      }
+    },
+    "/api/v1/contracts": {
+      "get": {
+        "operationId": "listContracts",
+        "summary": "查询合同或合同到期预警",
+        "tags": ["contracts"],
+        "security": [{"SessionCookie":[]}],
+        "x-roles": ["HR_STAFF","HR_LEAD","EMPLOYEE"],
+        "parameters": [
+          {"name":"X-Request-Id","in":"header","required":false,"schema":{"type":"string","maxLength":128}},
+          {"in":"query","name":"employeeId","required":false,"schema":{"$ref":"#/components/schemas/Id"}},
+          {"in":"query","name":"expiringSoon","required":false,"schema":{"type":"boolean"}},
+          {"in":"query","name":"page","required":false,"schema":{"$ref":"#/components/schemas/PageNumber"}},
+          {"in":"query","name":"size","required":false,"schema":{"$ref":"#/components/schemas/PageSize"}}
+        ],
+        "responses": {
+          "200": {
+            "description": "操作成功",
+            "headers": {"X-Request-Id":{"description":"本次请求的追踪标识","schema":{"type":"string"}}},
+            "content": {"application/json":{"schema":{"$ref":"#/components/schemas/PageContractResponse"}}}
+          },
+          "400": {"$ref":"#/components/responses/Error400"},
+          "401": {"$ref":"#/components/responses/Error401"},
+          "403": {"$ref":"#/components/responses/Error403"},
+          "500": {"$ref":"#/components/responses/Error500"},
+          "503": {"$ref":"#/components/responses/Error503"}
+        }
+      },
+      "post": {
+        "operationId": "createContract",
+        "summary": "首次签约",
+        "tags": ["contracts"],
+        "security": [{"SessionCookie":[],"CsrfToken":[]}],
+        "x-roles": ["HR_STAFF"],
+        "parameters": [{"name":"X-Request-Id","in":"header","required":false,"schema":{"type":"string","maxLength":128}}],
+        "requestBody": {"required":true,"content":{"application/json":{"schema":{"$ref":"#/components/schemas/ContractCreate"}}}},
+        "responses": {
+          "201": {
+            "description": "操作成功",
+            "headers": {"X-Request-Id":{"description":"本次请求的追踪标识","schema":{"type":"string"}}},
+            "content": {"application/json":{"schema":{"$ref":"#/components/schemas/ContractResponse"}}}
+          },
+          "400": {"$ref":"#/components/responses/Error400"},
+          "401": {"$ref":"#/components/responses/Error401"},
+          "403": {"$ref":"#/components/responses/Error403"},
+          "409": {"$ref":"#/components/responses/Error409"},
+          "500": {"$ref":"#/components/responses/Error500"},
+          "503": {"$ref":"#/components/responses/Error503"}
+        }
+      }
+    },
+    "/api/v1/contracts/{id}/renew": {
+      "post": {
+        "operationId": "renewContract",
+        "summary": "续签并关联旧合同",
+        "tags": ["contracts"],
+        "security": [{"SessionCookie":[],"CsrfToken":[]}],
+        "x-roles": ["HR_STAFF"],
+        "parameters": [
+          {"name":"X-Request-Id","in":"header","required":false,"schema":{"type":"string","maxLength":128}},
+          {"in":"path","name":"id","required":true,"schema":{"$ref":"#/components/schemas/Id"}}
+        ],
+        "requestBody": {"required":true,"content":{"application/json":{"schema":{"$ref":"#/components/schemas/ContractRenew"}}}},
+        "responses": {
+          "201": {
+            "description": "操作成功",
+            "headers": {"X-Request-Id":{"description":"本次请求的追踪标识","schema":{"type":"string"}}},
+            "content": {"application/json":{"schema":{"$ref":"#/components/schemas/ContractResponse"}}}
+          },
+          "400": {"$ref":"#/components/responses/Error400"},
+          "401": {"$ref":"#/components/responses/Error401"},
+          "403": {"$ref":"#/components/responses/Error403"},
+          "404": {"$ref":"#/components/responses/Error404"},
+          "409": {"$ref":"#/components/responses/Error409"},
+          "500": {"$ref":"#/components/responses/Error500"},
+          "503": {"$ref":"#/components/responses/Error503"}
+        }
+      }
+    },
+    "/api/v1/transfers": {
+      "get": {
+        "operationId": "listTransfers",
+        "summary": "查询异动及审批记录",
+        "tags": ["transfers"],
+        "security": [{"SessionCookie":[]}],
+        "x-roles": ["HR_STAFF","HR_LEAD","MANAGER","EMPLOYEE"],
+        "parameters": [
+          {"name":"X-Request-Id","in":"header","required":false,"schema":{"type":"string","maxLength":128}},
+          {"in":"query","name":"employeeId","required":false,"schema":{"$ref":"#/components/schemas/Id"}},
+          {"in":"query","name":"type","required":false,"schema":{"$ref":"#/components/schemas/TransferType"}},
+          {"in":"query","name":"status","required":false,"schema":{"$ref":"#/components/schemas/TransferStatus"}},
+          {"in":"query","name":"page","required":false,"schema":{"$ref":"#/components/schemas/PageNumber"}},
+          {"in":"query","name":"size","required":false,"schema":{"$ref":"#/components/schemas/PageSize"}}
+        ],
+        "responses": {
+          "200": {
+            "description": "操作成功",
+            "headers": {"X-Request-Id":{"description":"本次请求的追踪标识","schema":{"type":"string"}}},
+            "content": {"application/json":{"schema":{"$ref":"#/components/schemas/PageTransferResponse"}}}
+          },
+          "400": {"$ref":"#/components/responses/Error400"},
+          "401": {"$ref":"#/components/responses/Error401"},
+          "403": {"$ref":"#/components/responses/Error403"},
+          "500": {"$ref":"#/components/responses/Error500"},
+          "503": {"$ref":"#/components/responses/Error503"}
+        }
+      },
+      "post": {
+        "operationId": "createTransfer",
+        "summary": "HR 可发起人事异动，经理可发起本部门转正、调动或晋升，员工仅可发起本人离职且 employeeId 省略",
+        "tags": ["transfers"],
+        "security": [{"SessionCookie":[],"CsrfToken":[]}],
+        "x-roles": ["HR_STAFF","MANAGER","EMPLOYEE"],
+        "parameters": [{"name":"X-Request-Id","in":"header","required":false,"schema":{"type":"string","maxLength":128}}],
+        "requestBody": {"required":true,"content":{"application/json":{"schema":{"$ref":"#/components/schemas/TransferCreate"}}}},
+        "responses": {
+          "201": {
+            "description": "操作成功",
+            "headers": {"X-Request-Id":{"description":"本次请求的追踪标识","schema":{"type":"string"}}},
+            "content": {"application/json":{"schema":{"$ref":"#/components/schemas/TransferResponse"}}}
+          },
+          "400": {"$ref":"#/components/responses/Error400"},
+          "401": {"$ref":"#/components/responses/Error401"},
+          "403": {"$ref":"#/components/responses/Error403"},
+          "404": {"$ref":"#/components/responses/Error404"},
+          "409": {"$ref":"#/components/responses/Error409"},
+          "500": {"$ref":"#/components/responses/Error500"},
+          "503": {"$ref":"#/components/responses/Error503"}
+        }
+      }
+    },
+    "/api/v1/transfers/{id}/review": {
+      "post": {
+        "operationId": "reviewTransfer",
+        "summary": "审批异动，批准离职时 handoverConfirmed 必须为 true",
+        "tags": ["transfers"],
+        "security": [{"SessionCookie":[],"CsrfToken":[]}],
+        "x-roles": ["HR_LEAD"],
+        "parameters": [
+          {"name":"X-Request-Id","in":"header","required":false,"schema":{"type":"string","maxLength":128}},
+          {"in":"path","name":"id","required":true,"schema":{"$ref":"#/components/schemas/Id"}}
+        ],
+        "requestBody": {"required":true,"content":{"application/json":{"schema":{"$ref":"#/components/schemas/TransferReview"}}}},
+        "responses": {
+          "200": {
+            "description": "操作成功",
+            "headers": {"X-Request-Id":{"description":"本次请求的追踪标识","schema":{"type":"string"}}},
+            "content": {"application/json":{"schema":{"$ref":"#/components/schemas/TransferResponse"}}}
+          },
+          "400": {"$ref":"#/components/responses/Error400"},
+          "401": {"$ref":"#/components/responses/Error401"},
+          "403": {"$ref":"#/components/responses/Error403"},
+          "404": {"$ref":"#/components/responses/Error404"},
+          "409": {"$ref":"#/components/responses/Error409"},
+          "500": {"$ref":"#/components/responses/Error500"},
+          "503": {"$ref":"#/components/responses/Error503"}
+        }
+      }
+    },
+    "/api/v1/attendance": {
+      "get": {
+        "operationId": "listAttendance",
+        "summary": "查询月考勤",
+        "tags": ["attendance"],
+        "security": [{"SessionCookie":[]}],
+        "x-roles": ["HR_STAFF","HR_LEAD","MANAGER","EMPLOYEE"],
+        "parameters": [
+          {"name":"X-Request-Id","in":"header","required":false,"schema":{"type":"string","maxLength":128}},
+          {"in":"query","name":"month","required":true,"schema":{"$ref":"#/components/schemas/Month"}},
+          {"in":"query","name":"employeeId","required":false,"schema":{"$ref":"#/components/schemas/Id"}},
+          {"in":"query","name":"departmentId","required":false,"schema":{"$ref":"#/components/schemas/Id"}},
+          {"in":"query","name":"status","required":false,"schema":{"$ref":"#/components/schemas/AttendanceStatus"}},
+          {"in":"query","name":"page","required":false,"schema":{"$ref":"#/components/schemas/PageNumber"}},
+          {"in":"query","name":"size","required":false,"schema":{"$ref":"#/components/schemas/PageSize"}}
+        ],
+        "responses": {
+          "200": {
+            "description": "操作成功",
+            "headers": {"X-Request-Id":{"description":"本次请求的追踪标识","schema":{"type":"string"}}},
+            "content": {"application/json":{"schema":{"$ref":"#/components/schemas/PageAttendanceResponse"}}}
+          },
+          "400": {"$ref":"#/components/responses/Error400"},
+          "401": {"$ref":"#/components/responses/Error401"},
+          "403": {"$ref":"#/components/responses/Error403"},
+          "500": {"$ref":"#/components/responses/Error500"},
+          "503": {"$ref":"#/components/responses/Error503"}
+        }
+      },
+      "put": {
+        "operationId": "upsertAttendance",
+        "summary": "按员工与工作日登记或修订基础考勤",
+        "tags": ["attendance"],
+        "security": [{"SessionCookie":[],"CsrfToken":[]}],
+        "x-roles": ["HR_STAFF"],
+        "parameters": [{"name":"X-Request-Id","in":"header","required":false,"schema":{"type":"string","maxLength":128}}],
+        "requestBody": {"required":true,"content":{"application/json":{"schema":{"$ref":"#/components/schemas/AttendanceUpsert"}}}},
+        "responses": {
+          "200": {
+            "description": "操作成功",
+            "headers": {"X-Request-Id":{"description":"本次请求的追踪标识","schema":{"type":"string"}}},
+            "content": {"application/json":{"schema":{"$ref":"#/components/schemas/AttendanceResponse"}}}
+          },
+          "400": {"$ref":"#/components/responses/Error400"},
+          "401": {"$ref":"#/components/responses/Error401"},
+          "403": {"$ref":"#/components/responses/Error403"},
+          "404": {"$ref":"#/components/responses/Error404"},
+          "409": {"$ref":"#/components/responses/Error409"},
+          "500": {"$ref":"#/components/responses/Error500"},
+          "503": {"$ref":"#/components/responses/Error503"}
+        }
+      }
+    },
+    "/api/v1/leave-requests": {
+      "get": {
+        "operationId": "listLeave",
+        "summary": "查询本人、部门或公司请假",
+        "tags": ["leave-requests"],
+        "security": [{"SessionCookie":[]}],
+        "x-roles": ["HR_STAFF","HR_LEAD","MANAGER","EMPLOYEE"],
+        "parameters": [
+          {"name":"X-Request-Id","in":"header","required":false,"schema":{"type":"string","maxLength":128}},
+          {"in":"query","name":"status","required":false,"schema":{"$ref":"#/components/schemas/LeaveStatus"}},
+          {"in":"query","name":"employeeId","required":false,"schema":{"$ref":"#/components/schemas/Id"}},
+          {"in":"query","name":"page","required":false,"schema":{"$ref":"#/components/schemas/PageNumber"}},
+          {"in":"query","name":"size","required":false,"schema":{"$ref":"#/components/schemas/PageSize"}}
+        ],
+        "responses": {
+          "200": {
+            "description": "操作成功",
+            "headers": {"X-Request-Id":{"description":"本次请求的追踪标识","schema":{"type":"string"}}},
+            "content": {"application/json":{"schema":{"$ref":"#/components/schemas/PageLeaveResponse"}}}
+          },
+          "400": {"$ref":"#/components/responses/Error400"},
+          "401": {"$ref":"#/components/responses/Error401"},
+          "403": {"$ref":"#/components/responses/Error403"},
+          "500": {"$ref":"#/components/responses/Error500"},
+          "503": {"$ref":"#/components/responses/Error503"}
+        }
+      },
+      "post": {
+        "operationId": "createLeave",
+        "summary": "为登录员工提交请假",
+        "tags": ["leave-requests"],
+        "security": [{"SessionCookie":[],"CsrfToken":[]}],
+        "x-roles": ["EMPLOYEE"],
+        "parameters": [{"name":"X-Request-Id","in":"header","required":false,"schema":{"type":"string","maxLength":128}}],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {"$ref":"#/components/schemas/LeaveCreate"},
+              "example": {"startDate":"2026-07-02","endDate":"2026-07-03","reason":"事假"}
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "操作成功",
+            "headers": {"X-Request-Id":{"description":"本次请求的追踪标识","schema":{"type":"string"}}},
+            "content": {
+              "application/json": {
+                "schema": {"$ref":"#/components/schemas/LeaveResponse"},
+                "example": {
+                  "code": "OK",
+                  "message": "",
+                  "data": {
+                    "id": 1,
+                    "employeeId": 1,
+                    "startDate": "2026-07-02",
+                    "endDate": "2026-07-03",
+                    "reason": "事假",
+                    "status": "PENDING_MANAGER",
+                    "managerId": 7,
+                    "hrId": null,
+                    "returnDate": null
+                  },
+                  "requestId": "example-request"
+                }
+              }
+            }
+          },
+          "400": {"$ref":"#/components/responses/Error400"},
+          "401": {"$ref":"#/components/responses/Error401"},
+          "403": {"$ref":"#/components/responses/Error403"},
+          "409": {"$ref":"#/components/responses/Error409"},
+          "500": {"$ref":"#/components/responses/Error500"},
+          "503": {"$ref":"#/components/responses/Error503"}
+        }
+      }
+    },
+    "/api/v1/leave-requests/{id}/manager-review": {
+      "post": {
+        "operationId": "reviewLeaveAsManager",
+        "summary": "部门经理初审",
+        "tags": ["leave-requests"],
+        "security": [{"SessionCookie":[],"CsrfToken":[]}],
+        "x-roles": ["MANAGER"],
+        "parameters": [
+          {"name":"X-Request-Id","in":"header","required":false,"schema":{"type":"string","maxLength":128}},
+          {"in":"path","name":"id","required":true,"schema":{"$ref":"#/components/schemas/Id"}}
+        ],
+        "requestBody": {"required":true,"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Decision"}}}},
+        "responses": {
+          "200": {
+            "description": "操作成功",
+            "headers": {"X-Request-Id":{"description":"本次请求的追踪标识","schema":{"type":"string"}}},
+            "content": {"application/json":{"schema":{"$ref":"#/components/schemas/LeaveResponse"}}}
+          },
+          "400": {"$ref":"#/components/responses/Error400"},
+          "401": {"$ref":"#/components/responses/Error401"},
+          "403": {"$ref":"#/components/responses/Error403"},
+          "404": {"$ref":"#/components/responses/Error404"},
+          "409": {"$ref":"#/components/responses/Error409"},
+          "500": {"$ref":"#/components/responses/Error500"},
+          "503": {"$ref":"#/components/responses/Error503"}
+        }
+      }
+    },
+    "/api/v1/leave-requests/{id}/hr-review": {
+      "post": {
+        "operationId": "reviewLeaveAsHr",
+        "summary": "HR 终审，批准时触发考勤覆盖",
+        "tags": ["leave-requests"],
+        "security": [{"SessionCookie":[],"CsrfToken":[]}],
+        "x-roles": ["HR_STAFF"],
+        "parameters": [
+          {"name":"X-Request-Id","in":"header","required":false,"schema":{"type":"string","maxLength":128}},
+          {"in":"path","name":"id","required":true,"schema":{"$ref":"#/components/schemas/Id"}}
+        ],
+        "requestBody": {"required":true,"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Decision"}}}},
+        "responses": {
+          "200": {
+            "description": "操作成功",
+            "headers": {"X-Request-Id":{"description":"本次请求的追踪标识","schema":{"type":"string"}}},
+            "content": {"application/json":{"schema":{"$ref":"#/components/schemas/LeaveResponse"}}}
+          },
+          "400": {"$ref":"#/components/responses/Error400"},
+          "401": {"$ref":"#/components/responses/Error401"},
+          "403": {"$ref":"#/components/responses/Error403"},
+          "404": {"$ref":"#/components/responses/Error404"},
+          "409": {"$ref":"#/components/responses/Error409"},
+          "500": {"$ref":"#/components/responses/Error500"},
+          "503": {"$ref":"#/components/responses/Error503"}
+        }
+      }
+    },
+    "/api/v1/leave-requests/{id}/cancel": {
+      "post": {
+        "operationId": "cancelLeave",
+        "summary": "申请人在终审前撤回本人申请",
+        "tags": ["leave-requests"],
+        "security": [{"SessionCookie":[],"CsrfToken":[]}],
+        "x-roles": ["EMPLOYEE"],
+        "parameters": [
+          {"name":"X-Request-Id","in":"header","required":false,"schema":{"type":"string","maxLength":128}},
+          {"in":"path","name":"id","required":true,"schema":{"$ref":"#/components/schemas/Id"}}
+        ],
+        "responses": {
+          "200": {
+            "description": "操作成功",
+            "headers": {"X-Request-Id":{"description":"本次请求的追踪标识","schema":{"type":"string"}}},
+            "content": {"application/json":{"schema":{"$ref":"#/components/schemas/LeaveResponse"}}}
+          },
+          "401": {"$ref":"#/components/responses/Error401"},
+          "403": {"$ref":"#/components/responses/Error403"},
+          "404": {"$ref":"#/components/responses/Error404"},
+          "409": {"$ref":"#/components/responses/Error409"},
+          "500": {"$ref":"#/components/responses/Error500"},
+          "503": {"$ref":"#/components/responses/Error503"}
+        }
+      }
+    },
+    "/api/v1/leave-requests/{id}/close": {
+      "post": {
+        "operationId": "closeLeave",
+        "summary": "处理返岗销假",
+        "tags": ["leave-requests"],
+        "security": [{"SessionCookie":[],"CsrfToken":[]}],
+        "x-roles": ["HR_STAFF"],
+        "parameters": [
+          {"name":"X-Request-Id","in":"header","required":false,"schema":{"type":"string","maxLength":128}},
+          {"in":"path","name":"id","required":true,"schema":{"$ref":"#/components/schemas/Id"}}
+        ],
+        "requestBody": {"required":true,"content":{"application/json":{"schema":{"$ref":"#/components/schemas/LeaveClose"}}}},
+        "responses": {
+          "200": {
+            "description": "操作成功",
+            "headers": {"X-Request-Id":{"description":"本次请求的追踪标识","schema":{"type":"string"}}},
+            "content": {"application/json":{"schema":{"$ref":"#/components/schemas/LeaveResponse"}}}
+          },
+          "400": {"$ref":"#/components/responses/Error400"},
+          "401": {"$ref":"#/components/responses/Error401"},
+          "403": {"$ref":"#/components/responses/Error403"},
+          "404": {"$ref":"#/components/responses/Error404"},
+          "409": {"$ref":"#/components/responses/Error409"},
+          "500": {"$ref":"#/components/responses/Error500"},
+          "503": {"$ref":"#/components/responses/Error503"}
+        }
+      }
+    },
+    "/api/v1/salaries": {
+      "get": {
+        "operationId": "listSalaries",
+        "summary": "查看工资条，员工仅本人",
+        "tags": ["salaries"],
+        "security": [{"SessionCookie":[]}],
+        "x-roles": ["HR_LEAD","EMPLOYEE"],
+        "parameters": [
+          {"name":"X-Request-Id","in":"header","required":false,"schema":{"type":"string","maxLength":128}},
+          {"in":"query","name":"month","required":false,"schema":{"$ref":"#/components/schemas/Month"}},
+          {"in":"query","name":"employeeId","required":false,"schema":{"$ref":"#/components/schemas/Id"}},
+          {"in":"query","name":"departmentId","required":false,"schema":{"$ref":"#/components/schemas/Id"}},
+          {"in":"query","name":"page","required":false,"schema":{"$ref":"#/components/schemas/PageNumber"}},
+          {"in":"query","name":"size","required":false,"schema":{"$ref":"#/components/schemas/PageSize"}}
+        ],
+        "responses": {
+          "200": {
+            "description": "操作成功",
+            "headers": {"X-Request-Id":{"description":"本次请求的追踪标识","schema":{"type":"string"}}},
+            "content": {"application/json":{"schema":{"$ref":"#/components/schemas/PageSalaryResponse"}}}
+          },
+          "400": {"$ref":"#/components/responses/Error400"},
+          "401": {"$ref":"#/components/responses/Error401"},
+          "403": {"$ref":"#/components/responses/Error403"},
+          "500": {"$ref":"#/components/responses/Error500"},
+          "503": {"$ref":"#/components/responses/Error503"}
+        }
+      }
+    },
+    "/api/v1/salaries/{id}": {
+      "get": {
+        "operationId": "getSalary",
+        "summary": "查看一张已锁定的工资单",
+        "tags": ["salaries"],
+        "security": [{"SessionCookie":[]}],
+        "x-roles": ["HR_LEAD","EMPLOYEE"],
+        "parameters": [
+          {"name":"X-Request-Id","in":"header","required":false,"schema":{"type":"string","maxLength":128}},
+          {"in":"path","name":"id","required":true,"schema":{"$ref":"#/components/schemas/Id"}}
+        ],
+        "responses": {
+          "200": {
+            "description": "操作成功",
+            "headers": {"X-Request-Id":{"description":"本次请求的追踪标识","schema":{"type":"string"}}},
+            "content": {
+              "application/json": {
+                "schema": {"$ref":"#/components/schemas/SalaryResponse"},
+                "example": {
+                  "code": "OK",
+                  "message": "",
+                  "data": {
+                    "id": 1,
+                    "employeeId": 1,
+                    "departmentId": 1,
+                    "positionId": 1,
+                    "month": "2026-06",
+                    "basicSalary": "6000.00",
+                    "positionSalary": "2000.00",
+                    "bonus": "500.00",
+                    "deduction": "100.00",
+                    "socialInsurance": "300.00",
+                    "netSalary": "8100.00",
+                    "status": "LOCKED"
+                  },
+                  "requestId": "example-request"
+                }
+              }
+            }
+          },
+          "401": {"$ref":"#/components/responses/Error401"},
+          "403": {"$ref":"#/components/responses/Error403"},
+          "404": {"$ref":"#/components/responses/Error404"},
+          "500": {"$ref":"#/components/responses/Error500"},
+          "503": {"$ref":"#/components/responses/Error503"}
+        }
+      }
+    },
+    "/api/v1/salaries/calculate": {
+      "post": {
+        "operationId": "calculateSalary",
+        "summary": "核算单人单月工资，同月重复返回 409",
+        "tags": ["salaries"],
+        "security": [{"SessionCookie":[],"CsrfToken":[]}],
+        "x-roles": ["HR_STAFF"],
+        "parameters": [{"name":"X-Request-Id","in":"header","required":false,"schema":{"type":"string","maxLength":128}}],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {"$ref":"#/components/schemas/PayrollCalculate"},
+              "example": {"employeeId":1,"month":"2026-06","bonus":"500.00","otherDeduction":"0.00","socialInsurance":"300.00"}
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "操作成功",
+            "headers": {"X-Request-Id":{"description":"本次请求的追踪标识","schema":{"type":"string"}}},
+            "content": {
+              "application/json": {
+                "schema": {"$ref":"#/components/schemas/PayrollReceiptResponse"},
+                "example": {
+                  "code": "OK",
+                  "message": "",
+                  "data": {"id":1,"employeeId":1,"month":"2026-06","status":"LOCKED"},
+                  "requestId": "example-request"
+                }
+              }
+            }
+          },
+          "400": {"$ref":"#/components/responses/Error400"},
+          "401": {"$ref":"#/components/responses/Error401"},
+          "403": {"$ref":"#/components/responses/Error403"},
+          "404": {"$ref":"#/components/responses/Error404"},
+          "409": {"$ref":"#/components/responses/Error409"},
+          "500": {"$ref":"#/components/responses/Error500"},
+          "503": {"$ref":"#/components/responses/Error503"}
+        }
+      }
+    },
+    "/api/v1/performance": {
+      "get": {
+        "operationId": "listPerformance",
+        "summary": "查询绩效和申诉",
+        "tags": ["performance"],
+        "security": [{"SessionCookie":[]}],
+        "x-roles": ["HR_LEAD","MANAGER","EMPLOYEE"],
+        "parameters": [
+          {"name":"X-Request-Id","in":"header","required":false,"schema":{"type":"string","maxLength":128}},
+          {"in":"query","name":"quarter","required":false,"schema":{"$ref":"#/components/schemas/Quarter"}},
+          {"in":"query","name":"employeeId","required":false,"schema":{"$ref":"#/components/schemas/Id"}},
+          {"in":"query","name":"appealStatus","required":false,"schema":{"$ref":"#/components/schemas/AppealStatus"}},
+          {"in":"query","name":"page","required":false,"schema":{"$ref":"#/components/schemas/PageNumber"}},
+          {"in":"query","name":"size","required":false,"schema":{"$ref":"#/components/schemas/PageSize"}}
+        ],
+        "responses": {
+          "200": {
+            "description": "操作成功",
+            "headers": {"X-Request-Id":{"description":"本次请求的追踪标识","schema":{"type":"string"}}},
+            "content": {"application/json":{"schema":{"$ref":"#/components/schemas/PagePerformanceResponse"}}}
+          },
+          "400": {"$ref":"#/components/responses/Error400"},
+          "401": {"$ref":"#/components/responses/Error401"},
+          "403": {"$ref":"#/components/responses/Error403"},
+          "500": {"$ref":"#/components/responses/Error500"},
+          "503": {"$ref":"#/components/responses/Error503"}
+        }
+      },
+      "put": {
+        "operationId": "upsertPerformance",
+        "summary": "按员工与季度提交评分，有申诉记录后保持原评分供审核",
+        "tags": ["performance"],
+        "security": [{"SessionCookie":[],"CsrfToken":[]}],
+        "x-roles": ["MANAGER"],
+        "parameters": [{"name":"X-Request-Id","in":"header","required":false,"schema":{"type":"string","maxLength":128}}],
+        "requestBody": {"required":true,"content":{"application/json":{"schema":{"$ref":"#/components/schemas/PerformanceUpsert"}}}},
+        "responses": {
+          "200": {
+            "description": "操作成功",
+            "headers": {"X-Request-Id":{"description":"本次请求的追踪标识","schema":{"type":"string"}}},
+            "content": {"application/json":{"schema":{"$ref":"#/components/schemas/PerformanceResponse"}}}
+          },
+          "400": {"$ref":"#/components/responses/Error400"},
+          "401": {"$ref":"#/components/responses/Error401"},
+          "403": {"$ref":"#/components/responses/Error403"},
+          "404": {"$ref":"#/components/responses/Error404"},
+          "409": {"$ref":"#/components/responses/Error409"},
+          "500": {"$ref":"#/components/responses/Error500"},
+          "503": {"$ref":"#/components/responses/Error503"}
+        }
+      }
+    },
+    "/api/v1/performance/{id}/appeal": {
+      "post": {
+        "operationId": "appealPerformance",
+        "summary": "提交本人绩效申诉",
+        "tags": ["performance"],
+        "security": [{"SessionCookie":[],"CsrfToken":[]}],
+        "x-roles": ["EMPLOYEE"],
+        "parameters": [
+          {"name":"X-Request-Id","in":"header","required":false,"schema":{"type":"string","maxLength":128}},
+          {"in":"path","name":"id","required":true,"schema":{"$ref":"#/components/schemas/Id"}}
+        ],
+        "requestBody": {"required":true,"content":{"application/json":{"schema":{"$ref":"#/components/schemas/AppealCreate"}}}},
+        "responses": {
+          "200": {
+            "description": "操作成功",
+            "headers": {"X-Request-Id":{"description":"本次请求的追踪标识","schema":{"type":"string"}}},
+            "content": {"application/json":{"schema":{"$ref":"#/components/schemas/PerformanceResponse"}}}
+          },
+          "400": {"$ref":"#/components/responses/Error400"},
+          "401": {"$ref":"#/components/responses/Error401"},
+          "403": {"$ref":"#/components/responses/Error403"},
+          "404": {"$ref":"#/components/responses/Error404"},
+          "409": {"$ref":"#/components/responses/Error409"},
+          "500": {"$ref":"#/components/responses/Error500"},
+          "503": {"$ref":"#/components/responses/Error503"}
+        }
+      }
+    },
+    "/api/v1/performance/{id}/appeal-review": {
+      "post": {
+        "operationId": "reviewAppeal",
+        "summary": "处理绩效申诉并保留原评分和审核记录",
+        "tags": ["performance"],
+        "security": [{"SessionCookie":[],"CsrfToken":[]}],
+        "x-roles": ["HR_LEAD"],
+        "parameters": [
+          {"name":"X-Request-Id","in":"header","required":false,"schema":{"type":"string","maxLength":128}},
+          {"in":"path","name":"id","required":true,"schema":{"$ref":"#/components/schemas/Id"}}
+        ],
+        "requestBody": {"required":true,"content":{"application/json":{"schema":{"$ref":"#/components/schemas/AppealReview"}}}},
+        "responses": {
+          "200": {
+            "description": "操作成功",
+            "headers": {"X-Request-Id":{"description":"本次请求的追踪标识","schema":{"type":"string"}}},
+            "content": {"application/json":{"schema":{"$ref":"#/components/schemas/PerformanceResponse"}}}
+          },
+          "400": {"$ref":"#/components/responses/Error400"},
+          "401": {"$ref":"#/components/responses/Error401"},
+          "403": {"$ref":"#/components/responses/Error403"},
+          "404": {"$ref":"#/components/responses/Error404"},
+          "409": {"$ref":"#/components/responses/Error409"},
+          "500": {"$ref":"#/components/responses/Error500"},
+          "503": {"$ref":"#/components/responses/Error503"}
+        }
+      }
+    },
+    "/api/v1/trainings": {
+      "get": {
+        "operationId": "listTrainings",
+        "summary": "查询培训，员工可见开放课程及本人已报名课程",
+        "tags": ["trainings"],
+        "security": [{"SessionCookie":[]}],
+        "x-roles": ["HR_STAFF","HR_LEAD","MANAGER","EMPLOYEE"],
+        "parameters": [
+          {"name":"X-Request-Id","in":"header","required":false,"schema":{"type":"string","maxLength":128}},
+          {"in":"query","name":"status","required":false,"schema":{"$ref":"#/components/schemas/TrainingStatus"}},
+          {"in":"query","name":"page","required":false,"schema":{"$ref":"#/components/schemas/PageNumber"}},
+          {"in":"query","name":"size","required":false,"schema":{"$ref":"#/components/schemas/PageSize"}}
+        ],
+        "responses": {
+          "200": {
+            "description": "操作成功",
+            "headers": {"X-Request-Id":{"description":"本次请求的追踪标识","schema":{"type":"string"}}},
+            "content": {"application/json":{"schema":{"$ref":"#/components/schemas/PageTrainingResponse"}}}
+          },
+          "400": {"$ref":"#/components/responses/Error400"},
+          "401": {"$ref":"#/components/responses/Error401"},
+          "403": {"$ref":"#/components/responses/Error403"},
+          "500": {"$ref":"#/components/responses/Error500"},
+          "503": {"$ref":"#/components/responses/Error503"}
+        }
+      },
+      "post": {
+        "operationId": "createTraining",
+        "summary": "创建开放培训",
+        "tags": ["trainings"],
+        "security": [{"SessionCookie":[],"CsrfToken":[]}],
+        "x-roles": ["HR_STAFF"],
+        "parameters": [{"name":"X-Request-Id","in":"header","required":false,"schema":{"type":"string","maxLength":128}}],
+        "requestBody": {"required":true,"content":{"application/json":{"schema":{"$ref":"#/components/schemas/TrainingCreate"}}}},
+        "responses": {
+          "201": {
+            "description": "操作成功",
+            "headers": {"X-Request-Id":{"description":"本次请求的追踪标识","schema":{"type":"string"}}},
+            "content": {"application/json":{"schema":{"$ref":"#/components/schemas/TrainingResponse"}}}
+          },
+          "400": {"$ref":"#/components/responses/Error400"},
+          "401": {"$ref":"#/components/responses/Error401"},
+          "403": {"$ref":"#/components/responses/Error403"},
+          "409": {"$ref":"#/components/responses/Error409"},
+          "500": {"$ref":"#/components/responses/Error500"},
+          "503": {"$ref":"#/components/responses/Error503"}
+        }
+      }
+    },
+    "/api/v1/trainings/{id}": {
+      "patch": {
+        "operationId": "updateTraining",
+        "summary": "更新计划或关闭报名",
+        "tags": ["trainings"],
+        "security": [{"SessionCookie":[],"CsrfToken":[]}],
+        "x-roles": ["HR_STAFF"],
+        "parameters": [
+          {"name":"X-Request-Id","in":"header","required":false,"schema":{"type":"string","maxLength":128}},
+          {"in":"path","name":"id","required":true,"schema":{"$ref":"#/components/schemas/Id"}}
+        ],
+        "requestBody": {"required":true,"content":{"application/json":{"schema":{"$ref":"#/components/schemas/TrainingPatch"}}}},
+        "responses": {
+          "200": {
+            "description": "操作成功",
+            "headers": {"X-Request-Id":{"description":"本次请求的追踪标识","schema":{"type":"string"}}},
+            "content": {"application/json":{"schema":{"$ref":"#/components/schemas/TrainingResponse"}}}
+          },
+          "400": {"$ref":"#/components/responses/Error400"},
+          "401": {"$ref":"#/components/responses/Error401"},
+          "403": {"$ref":"#/components/responses/Error403"},
+          "404": {"$ref":"#/components/responses/Error404"},
+          "409": {"$ref":"#/components/responses/Error409"},
+          "500": {"$ref":"#/components/responses/Error500"},
+          "503": {"$ref":"#/components/responses/Error503"}
+        }
+      }
+    },
+    "/api/v1/trainings/{id}/enrollments": {
+      "get": {
+        "operationId": "listEnrollments",
+        "summary": "查培训参训记录，员工仅本人",
+        "tags": ["trainings"],
+        "security": [{"SessionCookie":[]}],
+        "x-roles": ["HR_STAFF","HR_LEAD","EMPLOYEE"],
+        "parameters": [
+          {"name":"X-Request-Id","in":"header","required":false,"schema":{"type":"string","maxLength":128}},
+          {"in":"path","name":"id","required":true,"schema":{"$ref":"#/components/schemas/Id"}},
+          {"in":"query","name":"page","required":false,"schema":{"$ref":"#/components/schemas/PageNumber"}},
+          {"in":"query","name":"size","required":false,"schema":{"$ref":"#/components/schemas/PageSize"}}
+        ],
+        "responses": {
+          "200": {
+            "description": "操作成功",
+            "headers": {"X-Request-Id":{"description":"本次请求的追踪标识","schema":{"type":"string"}}},
+            "content": {"application/json":{"schema":{"$ref":"#/components/schemas/PageEnrollmentResponse"}}}
+          },
+          "400": {"$ref":"#/components/responses/Error400"},
+          "401": {"$ref":"#/components/responses/Error401"},
+          "403": {"$ref":"#/components/responses/Error403"},
+          "404": {"$ref":"#/components/responses/Error404"},
+          "500": {"$ref":"#/components/responses/Error500"},
+          "503": {"$ref":"#/components/responses/Error503"}
+        }
+      },
+      "post": {
+        "operationId": "enroll",
+        "summary": "登录员工报名，重复报名返回 409",
+        "tags": ["trainings"],
+        "security": [{"SessionCookie":[],"CsrfToken":[]}],
+        "x-roles": ["EMPLOYEE"],
+        "parameters": [
+          {"name":"X-Request-Id","in":"header","required":false,"schema":{"type":"string","maxLength":128}},
+          {"in":"path","name":"id","required":true,"schema":{"$ref":"#/components/schemas/Id"}}
+        ],
+        "responses": {
+          "201": {
+            "description": "操作成功",
+            "headers": {"X-Request-Id":{"description":"本次请求的追踪标识","schema":{"type":"string"}}},
+            "content": {"application/json":{"schema":{"$ref":"#/components/schemas/EnrollmentResponse"}}}
+          },
+          "401": {"$ref":"#/components/responses/Error401"},
+          "403": {"$ref":"#/components/responses/Error403"},
+          "404": {"$ref":"#/components/responses/Error404"},
+          "409": {"$ref":"#/components/responses/Error409"},
+          "500": {"$ref":"#/components/responses/Error500"},
+          "503": {"$ref":"#/components/responses/Error503"}
+        }
+      }
+    },
+    "/api/v1/enrollments/{id}/complete": {
+      "post": {
+        "operationId": "completeEnrollment",
+        "summary": "登记成绩及证书",
+        "tags": ["enrollments"],
+        "security": [{"SessionCookie":[],"CsrfToken":[]}],
+        "x-roles": ["HR_STAFF"],
+        "parameters": [
+          {"name":"X-Request-Id","in":"header","required":false,"schema":{"type":"string","maxLength":128}},
+          {"in":"path","name":"id","required":true,"schema":{"$ref":"#/components/schemas/Id"}}
+        ],
+        "requestBody": {"required":true,"content":{"application/json":{"schema":{"$ref":"#/components/schemas/EnrollmentComplete"}}}},
+        "responses": {
+          "200": {
+            "description": "操作成功",
+            "headers": {"X-Request-Id":{"description":"本次请求的追踪标识","schema":{"type":"string"}}},
+            "content": {"application/json":{"schema":{"$ref":"#/components/schemas/EnrollmentResponse"}}}
+          },
+          "400": {"$ref":"#/components/responses/Error400"},
+          "401": {"$ref":"#/components/responses/Error401"},
+          "403": {"$ref":"#/components/responses/Error403"},
+          "404": {"$ref":"#/components/responses/Error404"},
+          "409": {"$ref":"#/components/responses/Error409"},
+          "500": {"$ref":"#/components/responses/Error500"},
+          "503": {"$ref":"#/components/responses/Error503"}
+        }
+      }
+    },
+    "/api/v1/reports/payroll": {
+      "get": {
+        "operationId": "reportPayroll",
+        "summary": "人力成本、部门人均和薪酬分布",
+        "tags": ["reports"],
+        "security": [{"SessionCookie":[]}],
+        "x-roles": ["HR_STAFF","HR_LEAD","MANAGER"],
+        "parameters": [
+          {"name":"X-Request-Id","in":"header","required":false,"schema":{"type":"string","maxLength":128}},
+          {"in":"query","name":"month","required":true,"schema":{"$ref":"#/components/schemas/Month"}},
+          {"in":"query","name":"departmentId","required":false,"schema":{"$ref":"#/components/schemas/Id"}},
+          {"in":"query","name":"page","required":false,"schema":{"$ref":"#/components/schemas/PageNumber"}},
+          {"in":"query","name":"size","required":false,"schema":{"$ref":"#/components/schemas/PageSize"}}
+        ],
+        "responses": {
+          "200": {
+            "description": "操作成功",
+            "headers": {"X-Request-Id":{"description":"本次请求的追踪标识","schema":{"type":"string"}}},
+            "content": {"application/json":{"schema":{"$ref":"#/components/schemas/PagePayrollReportResponse"}}}
+          },
+          "400": {"$ref":"#/components/responses/Error400"},
+          "401": {"$ref":"#/components/responses/Error401"},
+          "403": {"$ref":"#/components/responses/Error403"},
+          "500": {"$ref":"#/components/responses/Error500"},
+          "503": {"$ref":"#/components/responses/Error503"}
+        }
+      }
+    },
+    "/api/v1/reports/attendance": {
+      "get": {
+        "operationId": "reportAttendance",
+        "summary": "部门月度出勤率排行",
+        "tags": ["reports"],
+        "security": [{"SessionCookie":[]}],
+        "x-roles": ["HR_STAFF","HR_LEAD","MANAGER"],
+        "parameters": [
+          {"name":"X-Request-Id","in":"header","required":false,"schema":{"type":"string","maxLength":128}},
+          {"in":"query","name":"month","required":true,"schema":{"$ref":"#/components/schemas/Month"}},
+          {"in":"query","name":"departmentId","required":false,"schema":{"$ref":"#/components/schemas/Id"}},
+          {"in":"query","name":"page","required":false,"schema":{"$ref":"#/components/schemas/PageNumber"}},
+          {"in":"query","name":"size","required":false,"schema":{"$ref":"#/components/schemas/PageSize"}}
+        ],
+        "responses": {
+          "200": {
+            "description": "操作成功",
+            "headers": {"X-Request-Id":{"description":"本次请求的追踪标识","schema":{"type":"string"}}},
+            "content": {"application/json":{"schema":{"$ref":"#/components/schemas/PageAttendanceReportResponse"}}}
+          },
+          "400": {"$ref":"#/components/responses/Error400"},
+          "401": {"$ref":"#/components/responses/Error401"},
+          "403": {"$ref":"#/components/responses/Error403"},
+          "500": {"$ref":"#/components/responses/Error500"},
+          "503": {"$ref":"#/components/responses/Error503"}
+        }
+      }
+    },
+    "/api/v1/reports/performance": {
+      "get": {
+        "operationId": "reportPerformance",
+        "summary": "部门绩效分布",
+        "tags": ["reports"],
+        "security": [{"SessionCookie":[]}],
+        "x-roles": ["HR_STAFF","HR_LEAD","MANAGER"],
+        "parameters": [
+          {"name":"X-Request-Id","in":"header","required":false,"schema":{"type":"string","maxLength":128}},
+          {"in":"query","name":"quarter","required":true,"schema":{"$ref":"#/components/schemas/Quarter"}},
+          {"in":"query","name":"departmentId","required":false,"schema":{"$ref":"#/components/schemas/Id"}},
+          {"in":"query","name":"page","required":false,"schema":{"$ref":"#/components/schemas/PageNumber"}},
+          {"in":"query","name":"size","required":false,"schema":{"$ref":"#/components/schemas/PageSize"}}
+        ],
+        "responses": {
+          "200": {
+            "description": "操作成功",
+            "headers": {"X-Request-Id":{"description":"本次请求的追踪标识","schema":{"type":"string"}}},
+            "content": {"application/json":{"schema":{"$ref":"#/components/schemas/PagePerformanceReportResponse"}}}
+          },
+          "400": {"$ref":"#/components/responses/Error400"},
+          "401": {"$ref":"#/components/responses/Error401"},
+          "403": {"$ref":"#/components/responses/Error403"},
+          "500": {"$ref":"#/components/responses/Error500"},
+          "503": {"$ref":"#/components/responses/Error503"}
+        }
+      }
+    },
+    "/api/v1/reports/turnover": {
+      "get": {
+        "operationId": "reportTurnover",
+        "summary": "部门离职率",
+        "tags": ["reports"],
+        "security": [{"SessionCookie":[]}],
+        "x-roles": ["HR_STAFF","HR_LEAD","MANAGER"],
+        "parameters": [
+          {"name":"X-Request-Id","in":"header","required":false,"schema":{"type":"string","maxLength":128}},
+          {"in":"query","name":"month","required":true,"schema":{"$ref":"#/components/schemas/Month"}},
+          {"in":"query","name":"departmentId","required":false,"schema":{"$ref":"#/components/schemas/Id"}},
+          {"in":"query","name":"page","required":false,"schema":{"$ref":"#/components/schemas/PageNumber"}},
+          {"in":"query","name":"size","required":false,"schema":{"$ref":"#/components/schemas/PageSize"}}
+        ],
+        "responses": {
+          "200": {
+            "description": "操作成功",
+            "headers": {"X-Request-Id":{"description":"本次请求的追踪标识","schema":{"type":"string"}}},
+            "content": {"application/json":{"schema":{"$ref":"#/components/schemas/PageTurnoverReportResponse"}}}
+          },
+          "400": {"$ref":"#/components/responses/Error400"},
+          "401": {"$ref":"#/components/responses/Error401"},
+          "403": {"$ref":"#/components/responses/Error403"},
+          "500": {"$ref":"#/components/responses/Error500"},
+          "503": {"$ref":"#/components/responses/Error503"}
+        }
+      }
+    },
+    "/api/v1/accounts": {
+      "get": {
+        "operationId": "listAccounts",
+        "summary": "查询账号和角色",
+        "tags": ["accounts"],
+        "security": [{"SessionCookie":[]}],
+        "x-roles": ["ADMIN"],
+        "parameters": [
+          {"name":"X-Request-Id","in":"header","required":false,"schema":{"type":"string","maxLength":128}},
+          {"in":"query","name":"role","required":false,"schema":{"$ref":"#/components/schemas/Role"}},
+          {"in":"query","name":"enabled","required":false,"schema":{"type":"boolean"}},
+          {"in":"query","name":"page","required":false,"schema":{"$ref":"#/components/schemas/PageNumber"}},
+          {"in":"query","name":"size","required":false,"schema":{"$ref":"#/components/schemas/PageSize"}}
+        ],
+        "responses": {
+          "200": {
+            "description": "操作成功",
+            "headers": {"X-Request-Id":{"description":"本次请求的追踪标识","schema":{"type":"string"}}},
+            "content": {"application/json":{"schema":{"$ref":"#/components/schemas/PageAccountResponse"}}}
+          },
+          "400": {"$ref":"#/components/responses/Error400"},
+          "401": {"$ref":"#/components/responses/Error401"},
+          "403": {"$ref":"#/components/responses/Error403"},
+          "500": {"$ref":"#/components/responses/Error500"},
+          "503": {"$ref":"#/components/responses/Error503"}
+        }
+      },
+      "post": {
+        "operationId": "createAccount",
+        "summary": "创建并绑定账号",
+        "tags": ["accounts"],
+        "security": [{"SessionCookie":[],"CsrfToken":[]}],
+        "x-roles": ["ADMIN"],
+        "parameters": [{"name":"X-Request-Id","in":"header","required":false,"schema":{"type":"string","maxLength":128}}],
+        "requestBody": {"required":true,"content":{"application/json":{"schema":{"$ref":"#/components/schemas/AccountCreate"}}}},
+        "responses": {
+          "201": {
+            "description": "操作成功",
+            "headers": {"X-Request-Id":{"description":"本次请求的追踪标识","schema":{"type":"string"}}},
+            "content": {"application/json":{"schema":{"$ref":"#/components/schemas/AccountResponse"}}}
+          },
+          "400": {"$ref":"#/components/responses/Error400"},
+          "401": {"$ref":"#/components/responses/Error401"},
+          "403": {"$ref":"#/components/responses/Error403"},
+          "409": {"$ref":"#/components/responses/Error409"},
+          "500": {"$ref":"#/components/responses/Error500"},
+          "503": {"$ref":"#/components/responses/Error503"}
+        }
+      }
+    },
+    "/api/v1/accounts/{id}": {
+      "patch": {
+        "operationId": "updateAccount",
+        "summary": "启用停用、调整角色和员工绑定",
+        "tags": ["accounts"],
+        "security": [{"SessionCookie":[],"CsrfToken":[]}],
+        "x-roles": ["ADMIN"],
+        "parameters": [
+          {"name":"X-Request-Id","in":"header","required":false,"schema":{"type":"string","maxLength":128}},
+          {"in":"path","name":"id","required":true,"schema":{"$ref":"#/components/schemas/Id"}}
+        ],
+        "requestBody": {"required":true,"content":{"application/json":{"schema":{"$ref":"#/components/schemas/AccountPatch"}}}},
+        "responses": {
+          "200": {
+            "description": "操作成功",
+            "headers": {"X-Request-Id":{"description":"本次请求的追踪标识","schema":{"type":"string"}}},
+            "content": {"application/json":{"schema":{"$ref":"#/components/schemas/AccountResponse"}}}
+          },
+          "400": {"$ref":"#/components/responses/Error400"},
+          "401": {"$ref":"#/components/responses/Error401"},
+          "403": {"$ref":"#/components/responses/Error403"},
+          "404": {"$ref":"#/components/responses/Error404"},
+          "409": {"$ref":"#/components/responses/Error409"},
+          "500": {"$ref":"#/components/responses/Error500"},
+          "503": {"$ref":"#/components/responses/Error503"}
+        }
+      }
+    },
+    "/api/v1/accounts/{id}/reset-password": {
+      "post": {
+        "operationId": "resetPassword",
+        "summary": "重置密码并清除用户会话",
+        "tags": ["accounts"],
+        "security": [{"SessionCookie":[],"CsrfToken":[]}],
+        "x-roles": ["ADMIN"],
+        "parameters": [
+          {"name":"X-Request-Id","in":"header","required":false,"schema":{"type":"string","maxLength":128}},
+          {"in":"path","name":"id","required":true,"schema":{"$ref":"#/components/schemas/Id"}}
+        ],
+        "requestBody": {"required":true,"content":{"application/json":{"schema":{"$ref":"#/components/schemas/PasswordReset"}}}},
+        "responses": {
+          "204": {"description":"操作成功","headers":{"X-Request-Id":{"description":"本次请求的追踪标识","schema":{"type":"string"}}}},
+          "400": {"$ref":"#/components/responses/Error400"},
+          "401": {"$ref":"#/components/responses/Error401"},
+          "403": {"$ref":"#/components/responses/Error403"},
+          "404": {"$ref":"#/components/responses/Error404"},
+          "409": {"$ref":"#/components/responses/Error409"},
+          "500": {"$ref":"#/components/responses/Error500"},
+          "503": {"$ref":"#/components/responses/Error503"}
+        }
+      }
+    },
+    "/api/v1/audit-logs": {
+      "get": {
+        "operationId": "listAudit",
+        "summary": "查询角色可见的脱敏审计",
+        "tags": ["audit-logs"],
+        "security": [{"SessionCookie":[]}],
+        "x-roles": ["ADMIN","HR_LEAD"],
+        "parameters": [
+          {"name":"X-Request-Id","in":"header","required":false,"schema":{"type":"string","maxLength":128}},
+          {"in":"query","name":"resourceType","required":false,"schema":{"type":"string"}},
+          {"in":"query","name":"requestId","required":false,"schema":{"type":"string"}},
+          {"in":"query","name":"page","required":false,"schema":{"$ref":"#/components/schemas/PageNumber"}},
+          {"in":"query","name":"size","required":false,"schema":{"$ref":"#/components/schemas/PageSize"}}
+        ],
+        "responses": {
+          "200": {
+            "description": "操作成功",
+            "headers": {"X-Request-Id":{"description":"本次请求的追踪标识","schema":{"type":"string"}}},
+            "content": {"application/json":{"schema":{"$ref":"#/components/schemas/PageAuditResponse"}}}
+          },
+          "400": {"$ref":"#/components/responses/Error400"},
+          "401": {"$ref":"#/components/responses/Error401"},
+          "403": {"$ref":"#/components/responses/Error403"},
+          "500": {"$ref":"#/components/responses/Error500"},
+          "503": {"$ref":"#/components/responses/Error503"}
+        }
+      }
+    },
+    "/api/v1/backups": {
+      "get": {
+        "operationId": "listBackups",
+        "summary": "查看备份任务",
+        "tags": ["backups"],
+        "security": [{"SessionCookie":[]}],
+        "x-roles": ["ADMIN"],
+        "parameters": [
+          {"name":"X-Request-Id","in":"header","required":false,"schema":{"type":"string","maxLength":128}},
+          {"in":"query","name":"page","required":false,"schema":{"$ref":"#/components/schemas/PageNumber"}},
+          {"in":"query","name":"size","required":false,"schema":{"$ref":"#/components/schemas/PageSize"}}
+        ],
+        "responses": {
+          "200": {
+            "description": "操作成功",
+            "headers": {"X-Request-Id":{"description":"本次请求的追踪标识","schema":{"type":"string"}}},
+            "content": {"application/json":{"schema":{"$ref":"#/components/schemas/PageBackupResponse"}}}
+          },
+          "400": {"$ref":"#/components/responses/Error400"},
+          "401": {"$ref":"#/components/responses/Error401"},
+          "403": {"$ref":"#/components/responses/Error403"},
+          "500": {"$ref":"#/components/responses/Error500"},
+          "503": {"$ref":"#/components/responses/Error503"}
+        }
+      },
+      "post": {
+        "operationId": "createBackup",
+        "summary": "排队创建备份，返回任务 ID",
+        "tags": ["backups"],
+        "security": [{"SessionCookie":[],"CsrfToken":[]}],
+        "x-roles": ["ADMIN"],
+        "parameters": [{"name":"X-Request-Id","in":"header","required":false,"schema":{"type":"string","maxLength":128}}],
+        "responses": {
+          "202": {
+            "description": "操作成功",
+            "headers": {"X-Request-Id":{"description":"本次请求的追踪标识","schema":{"type":"string"}}},
+            "content": {"application/json":{"schema":{"$ref":"#/components/schemas/BackupResponse"}}}
+          },
+          "401": {"$ref":"#/components/responses/Error401"},
+          "403": {"$ref":"#/components/responses/Error403"},
+          "409": {"$ref":"#/components/responses/Error409"},
+          "500": {"$ref":"#/components/responses/Error500"},
+          "503": {"$ref":"#/components/responses/Error503"}
+        }
+      }
+    },
+    "/api/v1/backups/{id}": {
+      "get": {
+        "operationId": "getBackup",
+        "summary": "查询备份状态与校验值",
+        "tags": ["backups"],
+        "security": [{"SessionCookie":[]}],
+        "x-roles": ["ADMIN"],
+        "parameters": [
+          {"name":"X-Request-Id","in":"header","required":false,"schema":{"type":"string","maxLength":128}},
+          {"in":"path","name":"id","required":true,"schema":{"$ref":"#/components/schemas/Id"}}
+        ],
+        "responses": {
+          "200": {
+            "description": "操作成功",
+            "headers": {"X-Request-Id":{"description":"本次请求的追踪标识","schema":{"type":"string"}}},
+            "content": {"application/json":{"schema":{"$ref":"#/components/schemas/BackupResponse"}}}
+          },
+          "401": {"$ref":"#/components/responses/Error401"},
+          "403": {"$ref":"#/components/responses/Error403"},
+          "404": {"$ref":"#/components/responses/Error404"},
+          "500": {"$ref":"#/components/responses/Error500"},
+          "503": {"$ref":"#/components/responses/Error503"}
+        }
+      }
+    },
+    "/api/v1/ai/query": {
+      "post": {
+        "operationId": "aiQuery",
+        "summary": "以受限的查询意图访问 AI 视图",
+        "tags": ["ai"],
+        "security": [{"SessionCookie":[],"CsrfToken":[]}],
+        "x-roles": ["HR_LEAD"],
+        "parameters": [{"name":"X-Request-Id","in":"header","required":false,"schema":{"type":"string","maxLength":128}}],
+        "requestBody": {"required":true,"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Question"}}}},
+        "responses": {
+          "200": {
+            "description": "操作成功",
+            "headers": {"X-Request-Id":{"description":"本次请求的追踪标识","schema":{"type":"string"}}},
+            "content": {"application/json":{"schema":{"$ref":"#/components/schemas/QueryResultResponse"}}}
+          },
+          "400": {"$ref":"#/components/responses/Error400"},
+          "401": {"$ref":"#/components/responses/Error401"},
+          "403": {"$ref":"#/components/responses/Error403"},
+          "404": {"$ref":"#/components/responses/Error404"},
+          "409": {"$ref":"#/components/responses/Error409"},
+          "422": {"$ref":"#/components/responses/Error422"},
+          "500": {"$ref":"#/components/responses/Error500"},
+          "503": {"$ref":"#/components/responses/Error503"}
+        }
+      }
+    },
+    "/api/v1/ai/risks": {
+      "post": {
+        "operationId": "evaluateRisk",
+        "summary": "生成该员工该月份的风险建议，已有建议则返回 409",
+        "tags": ["ai"],
+        "security": [{"SessionCookie":[],"CsrfToken":[]}],
+        "x-roles": ["HR_LEAD"],
+        "parameters": [{"name":"X-Request-Id","in":"header","required":false,"schema":{"type":"string","maxLength":128}}],
+        "requestBody": {"required":true,"content":{"application/json":{"schema":{"$ref":"#/components/schemas/RiskRequest"}}}},
+        "responses": {
+          "201": {
+            "description": "操作成功",
+            "headers": {"X-Request-Id":{"description":"本次请求的追踪标识","schema":{"type":"string"}}},
+            "content": {"application/json":{"schema":{"$ref":"#/components/schemas/SuggestionResponse"}}}
+          },
+          "400": {"$ref":"#/components/responses/Error400"},
+          "401": {"$ref":"#/components/responses/Error401"},
+          "403": {"$ref":"#/components/responses/Error403"},
+          "404": {"$ref":"#/components/responses/Error404"},
+          "409": {"$ref":"#/components/responses/Error409"},
+          "500": {"$ref":"#/components/responses/Error500"},
+          "503": {"$ref":"#/components/responses/Error503"}
+        }
+      }
+    },
+    "/api/v1/ai/suggestions": {
+      "get": {
+        "operationId": "listSuggestions",
+        "summary": "查看风险建议",
+        "tags": ["ai"],
+        "security": [{"SessionCookie":[]}],
+        "x-roles": ["HR_LEAD"],
+        "parameters": [
+          {"name":"X-Request-Id","in":"header","required":false,"schema":{"type":"string","maxLength":128}},
+          {"in":"query","name":"month","required":false,"schema":{"$ref":"#/components/schemas/Month"}},
+          {"in":"query","name":"status","required":false,"schema":{"$ref":"#/components/schemas/SuggestionStatus"}},
+          {"in":"query","name":"page","required":false,"schema":{"$ref":"#/components/schemas/PageNumber"}},
+          {"in":"query","name":"size","required":false,"schema":{"$ref":"#/components/schemas/PageSize"}}
+        ],
+        "responses": {
+          "200": {
+            "description": "操作成功",
+            "headers": {"X-Request-Id":{"description":"本次请求的追踪标识","schema":{"type":"string"}}},
+            "content": {"application/json":{"schema":{"$ref":"#/components/schemas/PageSuggestionResponse"}}}
+          },
+          "400": {"$ref":"#/components/responses/Error400"},
+          "401": {"$ref":"#/components/responses/Error401"},
+          "403": {"$ref":"#/components/responses/Error403"},
+          "500": {"$ref":"#/components/responses/Error500"},
+          "503": {"$ref":"#/components/responses/Error503"}
+        }
+      }
+    },
+    "/api/v1/ai/suggestions/{id}/review": {
+      "post": {
+        "operationId": "reviewSuggestion",
+        "summary": "审核建议",
+        "tags": ["ai"],
+        "security": [{"SessionCookie":[],"CsrfToken":[]}],
+        "x-roles": ["HR_LEAD"],
+        "parameters": [
+          {"name":"X-Request-Id","in":"header","required":false,"schema":{"type":"string","maxLength":128}},
+          {"in":"path","name":"id","required":true,"schema":{"$ref":"#/components/schemas/Id"}}
+        ],
+        "requestBody": {"required":true,"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Decision"}}}},
+        "responses": {
+          "200": {
+            "description": "操作成功",
+            "headers": {"X-Request-Id":{"description":"本次请求的追踪标识","schema":{"type":"string"}}},
+            "content": {"application/json":{"schema":{"$ref":"#/components/schemas/SuggestionResponse"}}}
+          },
+          "400": {"$ref":"#/components/responses/Error400"},
+          "401": {"$ref":"#/components/responses/Error401"},
+          "403": {"$ref":"#/components/responses/Error403"},
+          "404": {"$ref":"#/components/responses/Error404"},
+          "409": {"$ref":"#/components/responses/Error409"},
+          "500": {"$ref":"#/components/responses/Error500"},
+          "503": {"$ref":"#/components/responses/Error503"}
+        }
+      }
+    },
+    "/api/v1/ai/sql-advice": {
+      "post": {
+        "operationId": "sqlAdvice",
+        "summary": "生成供人工审阅的开发建议",
+        "tags": ["ai"],
+        "security": [{"SessionCookie":[],"CsrfToken":[]}],
+        "x-roles": ["ADMIN"],
+        "parameters": [{"name":"X-Request-Id","in":"header","required":false,"schema":{"type":"string","maxLength":128}}],
+        "requestBody": {"required":true,"content":{"application/json":{"schema":{"$ref":"#/components/schemas/AdviceRequest"}}}},
+        "responses": {
+          "200": {
+            "description": "操作成功",
+            "headers": {"X-Request-Id":{"description":"本次请求的追踪标识","schema":{"type":"string"}}},
+            "content": {"application/json":{"schema":{"$ref":"#/components/schemas/AdviceResultResponse"}}}
+          },
+          "400": {"$ref":"#/components/responses/Error400"},
+          "401": {"$ref":"#/components/responses/Error401"},
+          "403": {"$ref":"#/components/responses/Error403"},
+          "404": {"$ref":"#/components/responses/Error404"},
+          "409": {"$ref":"#/components/responses/Error409"},
+          "500": {"$ref":"#/components/responses/Error500"},
+          "503": {"$ref":"#/components/responses/Error503"}
+        }
+      }
+    },
+    "/internal/v1/health": {
+      "get": {
+        "operationId": "aiHealth",
+        "summary": "AI 进程及模型配置检查",
+        "tags": ["AI Internal"],
+        "servers": [{"url":"http://localhost:8081","description":"内部 AI 服务"}],
+        "security": [],
+        "parameters": [{"name":"X-Request-Id","in":"header","required":false,"schema":{"type":"string","maxLength":128}}],
+        "responses": {
+          "200": {
+            "description": "操作成功",
+            "headers": {"X-Request-Id":{"description":"本次请求的追踪标识","schema":{"type":"string"}}},
+            "content": {"application/json":{"schema":{"$ref":"#/components/schemas/AIHealthResponse"}}}
+          },
+          "500": {"$ref":"#/components/responses/Error500"},
+          "503": {"$ref":"#/components/responses/Error503"}
+        }
+      }
+    },
+    "/internal/v1/query": {
+      "post": {
+        "operationId": "planInternalQuery",
+        "summary": "将问题转换为白名单意图",
+        "tags": ["AI Internal"],
+        "servers": [{"url":"http://localhost:8081","description":"内部 AI 服务"}],
+        "security": [{"ServiceToken":[]}],
+        "parameters": [{"name":"X-Request-Id","in":"header","required":false,"schema":{"type":"string","maxLength":128}}],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {"$ref":"#/components/schemas/InternalQuery"},
+              "example": {"question":"研发部上季度绩效 B 及以上且司龄三年内","allowedDepartmentCodes":["RD"],"defaultQuarter":"2026-Q2"}
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "操作成功",
+            "headers": {"X-Request-Id":{"description":"本次请求的追踪标识","schema":{"type":"string"}}},
+            "content": {
+              "application/json": {
+                "schema": {"$ref":"#/components/schemas/InternalQueryResultResponse"},
+                "example": {
+                  "code": "OK",
+                  "message": "",
+                  "data": {
+                    "intent": {"template":"EMPLOYEE_PERFORMANCE","departmentCode":"RD","quarter":"2026-Q2","minGrade":"B","hiredWithinYears":3},
+                    "usage": {"model":"mock","promptVersion":"1","elapsedMs":12,"tokens":null}
+                  },
+                  "requestId": "example-request"
+                }
+              }
+            }
+          },
+          "400": {"$ref":"#/components/responses/Error400"},
+          "401": {"$ref":"#/components/responses/Error401"},
+          "422": {"$ref":"#/components/responses/Error422"},
+          "500": {"$ref":"#/components/responses/Error500"},
+          "503": {"$ref":"#/components/responses/Error503"}
+        }
+      }
+    },
+    "/internal/v1/risk": {
+      "post": {
+        "operationId": "evaluateInternalRisk",
+        "summary": "基于脱敏指标分析风险",
+        "tags": ["AI Internal"],
+        "servers": [{"url":"http://localhost:8081","description":"内部 AI 服务"}],
+        "security": [{"ServiceToken":[]}],
+        "parameters": [{"name":"X-Request-Id","in":"header","required":false,"schema":{"type":"string","maxLength":128}}],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {"$ref":"#/components/schemas/InternalRisk"},
+              "example": {"employeeRef":"ref-e001","month":"2026-06","absentDays":1,"lateDays":2,"scoreChange":-4,"salaryTrend":"FLAT"}
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "操作成功",
+            "headers": {"X-Request-Id":{"description":"本次请求的追踪标识","schema":{"type":"string"}}},
+            "content": {
+              "application/json": {
+                "schema": {"$ref":"#/components/schemas/InternalRiskResultResponse"},
+                "example": {
+                  "code": "OK",
+                  "message": "",
+                  "data": {
+                    "employeeRef": "ref-e001",
+                    "month": "2026-06",
+                    "riskScore": 37,
+                    "signals": ["考勤有异常","绩效较上季度下降"],
+                    "recommendation": "建议主管先了解工作量变化。",
+                    "usage": {"model":"mock","promptVersion":"1","elapsedMs":12,"tokens":null}
+                  },
+                  "requestId": "example-request"
+                }
+              }
+            }
+          },
+          "400": {"$ref":"#/components/responses/Error400"},
+          "401": {"$ref":"#/components/responses/Error401"},
+          "500": {"$ref":"#/components/responses/Error500"},
+          "503": {"$ref":"#/components/responses/Error503"}
+        }
+      }
+    },
+    "/internal/v1/sql-advice": {
+      "post": {
+        "operationId": "internalSqlAdvice",
+        "summary": "生成说明及候选 SQL",
+        "tags": ["AI Internal"],
+        "servers": [{"url":"http://localhost:8081","description":"内部 AI 服务"}],
+        "security": [{"ServiceToken":[]}],
+        "parameters": [{"name":"X-Request-Id","in":"header","required":false,"schema":{"type":"string","maxLength":128}}],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {"$ref":"#/components/schemas/AdviceRequest"},
+              "example": {"mode":"EXPLAIN","input":"attendance 索引 (employee_id, work_date)，按员工和日期区间查询"}
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "操作成功",
+            "headers": {"X-Request-Id":{"description":"本次请求的追踪标识","schema":{"type":"string"}}},
+            "content": {"application/json":{"schema":{"$ref":"#/components/schemas/AdviceResultResponse"}}}
+          },
+          "400": {"$ref":"#/components/responses/Error400"},
+          "401": {"$ref":"#/components/responses/Error401"},
+          "500": {"$ref":"#/components/responses/Error500"},
+          "503": {"$ref":"#/components/responses/Error503"}
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "SessionCookie": {"type":"apiKey","in":"cookie","name":"HRSID","description":"应用会话 Cookie。登录前由 CSRF 接口初始化。"},
+      "CsrfToken": {"type":"apiKey","in":"header","name":"X-CSRF-Token"},
+      "ServiceToken": {"type":"apiKey","in":"header","name":"X-Service-Token"}
+    },
+    "responses": {
+      "Error400": {
+        "description": "请求参数无效",
+        "headers": {"X-Request-Id":{"description":"本次请求的追踪标识","schema":{"type":"string"}}},
+        "content": {
+          "application/json": {
+            "schema": {"$ref":"#/components/schemas/Error"},
+            "example": {"code":"VALIDATION_ERROR","message":"请求参数无效","data":null,"requestId":"example-request"}
+          }
+        }
+      },
+      "Error401": {
+        "description": "登录、认证或服务令牌无效",
+        "headers": {"X-Request-Id":{"description":"本次请求的追踪标识","schema":{"type":"string"}}},
+        "content": {
+          "application/json": {
+            "schema": {"$ref":"#/components/schemas/Error"},
+            "example": {"code":"UNAUTHENTICATED","message":"登录、认证或服务令牌无效","data":null,"requestId":"example-request"}
+          }
+        }
+      },
+      "Error403": {
+        "description": "角色无权执行或 CSRF 校验失败",
+        "headers": {"X-Request-Id":{"description":"本次请求的追踪标识","schema":{"type":"string"}}},
+        "content": {
+          "application/json": {
+            "schema": {"$ref":"#/components/schemas/Error"},
+            "example": {"code":"FORBIDDEN","message":"角色无权执行或 CSRF 校验失败","data":null,"requestId":"example-request"}
+          }
+        }
+      },
+      "Error404": {
+        "description": "记录不存在或超出数据范围",
+        "headers": {"X-Request-Id":{"description":"本次请求的追踪标识","schema":{"type":"string"}}},
+        "content": {
+          "application/json": {
+            "schema": {"$ref":"#/components/schemas/Error"},
+            "example": {"code":"NOT_FOUND","message":"记录不存在或超出数据范围","data":null,"requestId":"example-request"}
+          }
+        }
+      },
+      "Error409": {
+        "description": "数据重复或业务状态冲突",
+        "headers": {"X-Request-Id":{"description":"本次请求的追踪标识","schema":{"type":"string"}}},
+        "content": {
+          "application/json": {
+            "schema": {"$ref":"#/components/schemas/Error"},
+            "example": {"code":"CONFLICT","message":"数据重复或业务状态冲突","data":null,"requestId":"example-request"}
+          }
+        }
+      },
+      "Error422": {
+        "description": "问题无法转换为支持的只读查询",
+        "headers": {"X-Request-Id":{"description":"本次请求的追踪标识","schema":{"type":"string"}}},
+        "content": {
+          "application/json": {
+            "schema": {"$ref":"#/components/schemas/Error"},
+            "example": {"code":"AI_QUERY_UNSUPPORTED","message":"问题无法转换为支持的只读查询","data":null,"requestId":"example-request"}
+          }
+        }
+      },
+      "Error500": {
+        "description": "服务处理失败",
+        "headers": {"X-Request-Id":{"description":"本次请求的追踪标识","schema":{"type":"string"}}},
+        "content": {
+          "application/json": {
+            "schema": {"$ref":"#/components/schemas/Error"},
+            "example": {"code":"INTERNAL_ERROR","message":"服务处理失败","data":null,"requestId":"example-request"}
+          }
+        }
+      },
+      "Error503": {
+        "description": "依赖不可用或 AI 未启用",
+        "headers": {"X-Request-Id":{"description":"本次请求的追踪标识","schema":{"type":"string"}}},
+        "content": {
+          "application/json": {
+            "schema": {"$ref":"#/components/schemas/Error"},
+            "example": {"code":"DEPENDENCY_UNAVAILABLE","message":"依赖不可用或 AI 未启用","data":null,"requestId":"example-request"}
+          }
+        }
+      }
+    },
+    "schemas": {
+      "ServiceStatus": {"type":"string","enum":["UP"]},
+      "Role": {"type":"string","enum":["ADMIN","HR_STAFF","HR_LEAD","MANAGER","EMPLOYEE"]},
+      "EnabledStatus": {"type":"string","enum":["ACTIVE","INACTIVE"]},
+      "EmployeeStatus": {"type":"string","enum":["PROBATION","ACTIVE","LEFT"]},
+      "ContractStatus": {"type":"string","enum":["SIGNED","VOID"]},
+      "TransferType": {"type":"string","enum":["ONBOARD","CONFIRM","MOVE","PROMOTE","RAISE","RESIGN"]},
+      "RequestedTransfer": {"type":"string","enum":["CONFIRM","MOVE","PROMOTE","RAISE","RESIGN"]},
+      "TransferStatus": {"type":"string","enum":["PENDING","APPROVED","REJECTED"]},
+      "DecisionValue": {"type":"string","enum":["APPROVE","REJECT"]},
+      "BaseAttendanceStatus": {"type":"string","enum":["PRESENT","LATE","ABSENT"]},
+      "AttendanceStatus": {"type":"string","enum":["PRESENT","LATE","ABSENT","LEAVE"]},
+      "LeaveStatus": {"type":"string","enum":["PENDING_MANAGER","PENDING_HR","APPROVED","REJECTED","CANCELLED","CLOSED"]},
+      "SalaryStatus": {"type":"string","enum":["LOCKED"]},
+      "Grade": {"type":"string","enum":["A","B","C","D"]},
+      "AppealStatus": {"type":"string","enum":["NONE","PENDING","APPROVED","REJECTED"]},
+      "TrainingStatus": {"type":"string","enum":["OPEN","CLOSED"]},
+      "EnrollmentStatus": {"type":"string","enum":["ENROLLED","COMPLETED"]},
+      "BackupStatus": {"type":"string","enum":["PENDING","RUNNING","SUCCEEDED","FAILED"]},
+      "QueryTemplate": {"type":"string","enum":["EMPLOYEE_PERFORMANCE"]},
+      "SalaryTrend": {"type":"string","enum":["UP","FLAT","DOWN","UNKNOWN"]},
+      "SuggestionStatus": {"type":"string","enum":["PENDING","APPROVED","REJECTED"]},
+      "AdviceMode": {"type":"string","enum":["DDL","EXPLAIN"]},
+      "Id": {"type":"integer","minimum":1,"maximum":9007199254740991},
+      "Count": {"type":"integer","minimum":0},
+      "Score": {"type":"number","minimum":0,"maximum":100},
+      "Ratio": {"type":"number","minimum":0,"maximum":1},
+      "NonnegativeRatio": {"type":"number","minimum":0},
+      "Years": {"type":"integer","minimum":1,"maximum":50},
+      "Date": {"type":"string","format":"date"},
+      "Time": {"type":"string","format":"date-time","description":"UTC"},
+      "Month": {"type":"string","pattern":"^\\d{4}-(0[1-9]|1[0-2])$","examples":["2026-06"]},
+      "Quarter": {"type":"string","pattern":"^\\d{4}-Q[1-4]$","examples":["2026-Q2"]},
+      "NonnegativeMoney": {"type":"string","pattern":"^(0|[1-9][0-9]{0,11})\\.[0-9]{2}$","examples":["8100.00"]},
+      "FieldError": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {"field":{"type":"string"},"message":{"type":"string"}},
+        "required": ["field","message"]
+      },
+      "ErrorCode": {
+        "type": "string",
+        "enum": [
+          "VALIDATION_ERROR",
+          "UNAUTHENTICATED",
+          "FORBIDDEN",
+          "NOT_FOUND",
+          "CONFLICT",
+          "DUPLICATE_RESOURCE",
+          "INVALID_STATE",
+          "CONTRACT_REQUIRED",
+          "AI_DISABLED",
+          "AI_UNAVAILABLE",
+          "AI_QUERY_UNSUPPORTED",
+          "DEPENDENCY_UNAVAILABLE",
+          "INTERNAL_ERROR"
+        ]
+      },
+      "PageNumber": {"type":"integer","minimum":1,"default":1},
+      "PageSize": {"type":"integer","minimum":1,"maximum":100,"default":20},
+      "Health": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {"status":{"$ref":"#/components/schemas/ServiceStatus"}},
+        "required": ["status"]
+      },
+      "AIHealth": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {"status":{"$ref":"#/components/schemas/ServiceStatus"},"modelConfigured":{"type":"boolean"}},
+        "required": ["status","modelConfigured"]
+      },
+      "Csrf": {"type":"object","additionalProperties":false,"properties":{"token":{"type":"string"}},"required":["token"]},
+      "Login": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "username": {"type":"string","minLength":1,"maxLength":64},
+          "password": {"type":"string","minLength":1,"maxLength":72,"writeOnly":true}
+        },
+        "required": ["username","password"]
+      },
+      "SessionUser": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {"$ref":"#/components/schemas/Id"},
+          "username": {"type":"string"},
+          "role": {"$ref":"#/components/schemas/Role"},
+          "employeeId": {"anyOf":[{"$ref":"#/components/schemas/Id"},{"type":"null"}]},
+          "departmentId": {"anyOf":[{"$ref":"#/components/schemas/Id"},{"type":"null"}]},
+          "aiEnabled": {"type":"boolean"}
+        },
+        "required": ["id","username","role","employeeId","departmentId","aiEnabled"]
+      },
+      "PasswordChange": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "currentPassword": {"type":"string","writeOnly":true},
+          "newPassword": {"type":"string","minLength":8,"maxLength":72,"writeOnly":true}
+        },
+        "required": ["currentPassword","newPassword"]
+      },
+      "DirectoryOptions": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "departments": {"type":"array","items":{"$ref":"#/components/schemas/Option"}},
+          "positions": {"type":"array","items":{"$ref":"#/components/schemas/Option"}},
+          "employees": {"type":"array","items":{"$ref":"#/components/schemas/Option"}}
+        },
+        "required": ["departments","positions","employees"]
+      },
+      "Option": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {"id":{"$ref":"#/components/schemas/Id"},"code":{"type":"string"},"name":{"type":"string"}},
+        "required": ["id","code","name"]
+      },
+      "Department": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {"$ref":"#/components/schemas/Id"},
+          "code": {"type":"string"},
+          "name": {"type":"string"},
+          "parentId": {"anyOf":[{"$ref":"#/components/schemas/Id"},{"type":"null"}]},
+          "managerId": {"anyOf":[{"$ref":"#/components/schemas/Id"},{"type":"null"}]},
+          "status": {"$ref":"#/components/schemas/EnabledStatus"}
+        },
+        "required": ["id","code","name","parentId","managerId","status"]
+      },
+      "DepartmentCreate": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "code": {"type":"string"},
+          "name": {"type":"string"},
+          "parentId": {"anyOf":[{"$ref":"#/components/schemas/Id"},{"type":"null"}]},
+          "managerId": {"anyOf":[{"$ref":"#/components/schemas/Id"},{"type":"null"}]}
+        },
+        "required": ["code","name"]
+      },
+      "DepartmentPatch": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "name": {"type":"string"},
+          "parentId": {"anyOf":[{"$ref":"#/components/schemas/Id"},{"type":"null"}]},
+          "managerId": {"anyOf":[{"$ref":"#/components/schemas/Id"},{"type":"null"}]},
+          "status": {"$ref":"#/components/schemas/EnabledStatus"}
+        },
+        "required": [],
+        "minProperties": 1
+      },
+      "Position": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {"$ref":"#/components/schemas/Id"},
+          "code": {"type":"string"},
+          "name": {"type":"string"},
+          "grade": {"type":"string"},
+          "minSalary": {"$ref":"#/components/schemas/NonnegativeMoney"},
+          "maxSalary": {"$ref":"#/components/schemas/NonnegativeMoney"},
+          "status": {"$ref":"#/components/schemas/EnabledStatus"}
+        },
+        "required": ["id","code","name","grade","minSalary","maxSalary","status"]
+      },
+      "PositionCreate": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "code": {"type":"string"},
+          "name": {"type":"string"},
+          "grade": {"type":"string"},
+          "minSalary": {"$ref":"#/components/schemas/NonnegativeMoney"},
+          "maxSalary": {"$ref":"#/components/schemas/NonnegativeMoney"}
+        },
+        "required": ["code","name","grade","minSalary","maxSalary"]
+      },
+      "PositionPatch": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "name": {"type":"string"},
+          "grade": {"type":"string"},
+          "minSalary": {"$ref":"#/components/schemas/NonnegativeMoney"},
+          "maxSalary": {"$ref":"#/components/schemas/NonnegativeMoney"},
+          "status": {"$ref":"#/components/schemas/EnabledStatus"}
+        },
+        "required": [],
+        "minProperties": 1
+      },
+      "Employee": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {"$ref":"#/components/schemas/Id"},
+          "employeeNo": {"type":"string"},
+          "name": {"type":"string"},
+          "maskedIdNumber": {"type":"string"},
+          "departmentId": {"$ref":"#/components/schemas/Id"},
+          "positionId": {"$ref":"#/components/schemas/Id"},
+          "hireDate": {"$ref":"#/components/schemas/Date"},
+          "leftDate": {"anyOf":[{"$ref":"#/components/schemas/Date"},{"type":"null"}]},
+          "status": {"$ref":"#/components/schemas/EmployeeStatus"}
+        },
+        "required": ["id","employeeNo","name","maskedIdNumber","departmentId","positionId","hireDate","leftDate","status"]
+      },
+      "EmployeeCreate": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "employeeNo": {"type":"string"},
+          "name": {"type":"string"},
+          "idNumber": {"type":"string","writeOnly":true,"pattern":"^[0-9]{17}[0-9X]$"},
+          "departmentId": {"$ref":"#/components/schemas/Id"},
+          "positionId": {"$ref":"#/components/schemas/Id"},
+          "hireDate": {"$ref":"#/components/schemas/Date"},
+          "basicSalary": {"$ref":"#/components/schemas/NonnegativeMoney"},
+          "positionSalary": {"$ref":"#/components/schemas/NonnegativeMoney"}
+        },
+        "required": ["employeeNo","name","idNumber","departmentId","positionId","hireDate","basicSalary","positionSalary"]
+      },
+      "EmployeePatch": {"type":"object","additionalProperties":false,"properties":{"name":{"type":"string"}},"required":["name"]},
+      "Contract": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {"$ref":"#/components/schemas/Id"},
+          "employeeId": {"$ref":"#/components/schemas/Id"},
+          "contractNo": {"type":"string"},
+          "startDate": {"$ref":"#/components/schemas/Date"},
+          "endDate": {"$ref":"#/components/schemas/Date"},
+          "status": {"$ref":"#/components/schemas/ContractStatus"},
+          "previousContractId": {"anyOf":[{"$ref":"#/components/schemas/Id"},{"type":"null"}]},
+          "expiresSoon": {"type":"boolean"}
+        },
+        "required": ["id","employeeId","contractNo","startDate","endDate","status","previousContractId","expiresSoon"]
+      },
+      "ContractCreate": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "employeeId": {"$ref":"#/components/schemas/Id"},
+          "contractNo": {"type":"string"},
+          "startDate": {"$ref":"#/components/schemas/Date"},
+          "endDate": {"$ref":"#/components/schemas/Date"}
+        },
+        "required": ["employeeId","contractNo","startDate","endDate"]
+      },
+      "ContractRenew": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "contractNo": {"type":"string"},
+          "startDate": {"$ref":"#/components/schemas/Date"},
+          "endDate": {"$ref":"#/components/schemas/Date"}
+        },
+        "required": ["contractNo","startDate","endDate"]
+      },
+      "Transfer": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {"$ref":"#/components/schemas/Id"},
+          "employeeId": {"$ref":"#/components/schemas/Id"},
+          "type": {"$ref":"#/components/schemas/TransferType"},
+          "status": {"$ref":"#/components/schemas/TransferStatus"},
+          "effectiveDate": {"anyOf":[{"$ref":"#/components/schemas/Date"},{"type":"null"}]},
+          "targetDepartmentId": {"anyOf":[{"$ref":"#/components/schemas/Id"},{"type":"null"}]},
+          "targetPositionId": {"anyOf":[{"$ref":"#/components/schemas/Id"},{"type":"null"}]},
+          "reason": {"type":"string"},
+          "reviewNote": {"anyOf":[{"type":"string"},{"type":"null"}]}
+        },
+        "required": ["id","employeeId","type","status","effectiveDate","targetDepartmentId","targetPositionId","reason","reviewNote"]
+      },
+      "TransferCreate": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "employeeId": {"$ref":"#/components/schemas/Id"},
+          "type": {"$ref":"#/components/schemas/RequestedTransfer"},
+          "targetDepartmentId": {"$ref":"#/components/schemas/Id"},
+          "targetPositionId": {"$ref":"#/components/schemas/Id"},
+          "newBasicSalary": {"$ref":"#/components/schemas/NonnegativeMoney"},
+          "newPositionSalary": {"$ref":"#/components/schemas/NonnegativeMoney"},
+          "reason": {"type":"string"}
+        },
+        "required": ["type","reason"],
+        "allOf": [
+          {
+            "if": {"properties":{"type":{"const":"RAISE"}},"required":["type"]},
+            "then": {"required":["newBasicSalary","newPositionSalary"]}
+          },
+          {"if":{"properties":{"type":{"const":"MOVE"}},"required":["type"]},"then":{"required":["targetDepartmentId"]}},
+          {"if":{"properties":{"type":{"const":"PROMOTE"}},"required":["type"]},"then":{"required":["targetPositionId"]}}
+        ]
+      },
+      "Decision": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {"decision":{"$ref":"#/components/schemas/DecisionValue"},"note":{"type":"string"}},
+        "required": ["decision"]
+      },
+      "TransferReview": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "decision": {"$ref":"#/components/schemas/DecisionValue"},
+          "note": {"type":"string"},
+          "handoverConfirmed": {"type":"boolean"}
+        },
+        "required": ["decision"]
+      },
+      "Attendance": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {"$ref":"#/components/schemas/Id"},
+          "employeeId": {"$ref":"#/components/schemas/Id"},
+          "workDate": {"$ref":"#/components/schemas/Date"},
+          "checkInAt": {"anyOf":[{"$ref":"#/components/schemas/Time"},{"type":"null"}]},
+          "checkOutAt": {"anyOf":[{"$ref":"#/components/schemas/Time"},{"type":"null"}]},
+          "status": {"$ref":"#/components/schemas/AttendanceStatus"},
+          "leaveRequestId": {"anyOf":[{"$ref":"#/components/schemas/Id"},{"type":"null"}]}
+        },
+        "required": ["id","employeeId","workDate","checkInAt","checkOutAt","status","leaveRequestId"]
+      },
+      "AttendanceUpsert": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "employeeId": {"$ref":"#/components/schemas/Id"},
+          "workDate": {"$ref":"#/components/schemas/Date"},
+          "checkInAt": {"anyOf":[{"$ref":"#/components/schemas/Time"},{"type":"null"}]},
+          "checkOutAt": {"anyOf":[{"$ref":"#/components/schemas/Time"},{"type":"null"}]},
+          "baseStatus": {"$ref":"#/components/schemas/BaseAttendanceStatus"}
+        },
+        "required": ["employeeId","workDate","baseStatus"]
+      },
+      "Leave": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {"$ref":"#/components/schemas/Id"},
+          "employeeId": {"$ref":"#/components/schemas/Id"},
+          "startDate": {"$ref":"#/components/schemas/Date"},
+          "endDate": {"$ref":"#/components/schemas/Date"},
+          "reason": {"type":"string"},
+          "status": {"$ref":"#/components/schemas/LeaveStatus"},
+          "managerId": {"$ref":"#/components/schemas/Id"},
+          "hrId": {"anyOf":[{"$ref":"#/components/schemas/Id"},{"type":"null"}]},
+          "returnDate": {"anyOf":[{"$ref":"#/components/schemas/Date"},{"type":"null"}]}
+        },
+        "required": ["id","employeeId","startDate","endDate","reason","status","managerId","hrId","returnDate"]
+      },
+      "LeaveCreate": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "startDate": {"$ref":"#/components/schemas/Date"},
+          "endDate": {"$ref":"#/components/schemas/Date"},
+          "reason": {"type":"string"}
+        },
+        "required": ["startDate","endDate","reason"]
+      },
+      "LeaveClose": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {"returnDate":{"$ref":"#/components/schemas/Date"},"note":{"type":"string"}},
+        "required": ["returnDate","note"]
+      },
+      "PayrollCalculate": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "employeeId": {"$ref":"#/components/schemas/Id"},
+          "month": {"$ref":"#/components/schemas/Month"},
+          "bonus": {"$ref":"#/components/schemas/NonnegativeMoney"},
+          "otherDeduction": {"$ref":"#/components/schemas/NonnegativeMoney"},
+          "socialInsurance": {"$ref":"#/components/schemas/NonnegativeMoney"},
+          "adjustsSalaryId": {"$ref":"#/components/schemas/Id"},
+          "adjustmentReason": {"type":"string"}
+        },
+        "required": ["employeeId","month","bonus","otherDeduction","socialInsurance"],
+        "dependentRequired": {"adjustsSalaryId":["adjustmentReason"],"adjustmentReason":["adjustsSalaryId"]}
+      },
+      "PayrollReceipt": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {"$ref":"#/components/schemas/Id"},
+          "employeeId": {"$ref":"#/components/schemas/Id"},
+          "month": {"$ref":"#/components/schemas/Month"},
+          "status": {"$ref":"#/components/schemas/SalaryStatus"}
+        },
+        "required": ["id","employeeId","month","status"]
+      },
+      "Salary": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {"$ref":"#/components/schemas/Id"},
+          "employeeId": {"$ref":"#/components/schemas/Id"},
+          "departmentId": {"$ref":"#/components/schemas/Id"},
+          "positionId": {"$ref":"#/components/schemas/Id"},
+          "month": {"$ref":"#/components/schemas/Month"},
+          "basicSalary": {"$ref":"#/components/schemas/NonnegativeMoney"},
+          "positionSalary": {"$ref":"#/components/schemas/NonnegativeMoney"},
+          "bonus": {"$ref":"#/components/schemas/NonnegativeMoney"},
+          "deduction": {"$ref":"#/components/schemas/NonnegativeMoney"},
+          "socialInsurance": {"$ref":"#/components/schemas/NonnegativeMoney"},
+          "netSalary": {"$ref":"#/components/schemas/NonnegativeMoney"},
+          "status": {"$ref":"#/components/schemas/SalaryStatus"}
+        },
+        "required": [
+          "id",
+          "employeeId",
+          "departmentId",
+          "positionId",
+          "month",
+          "basicSalary",
+          "positionSalary",
+          "bonus",
+          "deduction",
+          "socialInsurance",
+          "netSalary",
+          "status"
+        ]
+      },
+      "Performance": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {"$ref":"#/components/schemas/Id"},
+          "employeeId": {"$ref":"#/components/schemas/Id"},
+          "quarter": {"$ref":"#/components/schemas/Quarter"},
+          "score": {"$ref":"#/components/schemas/Score"},
+          "grade": {"$ref":"#/components/schemas/Grade"},
+          "comment": {"type":"string"},
+          "appealStatus": {"$ref":"#/components/schemas/AppealStatus"},
+          "appealReason": {"anyOf":[{"type":"string"},{"type":"null"}]},
+          "appealResult": {"anyOf":[{"type":"string"},{"type":"null"}]}
+        },
+        "required": ["id","employeeId","quarter","score","grade","comment","appealStatus","appealReason","appealResult"]
+      },
+      "PerformanceUpsert": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "employeeId": {"$ref":"#/components/schemas/Id"},
+          "quarter": {"$ref":"#/components/schemas/Quarter"},
+          "score": {"$ref":"#/components/schemas/Score"},
+          "comment": {"type":"string"}
+        },
+        "required": ["employeeId","quarter","score","comment"]
+      },
+      "AppealCreate": {"type":"object","additionalProperties":false,"properties":{"reason":{"type":"string"}},"required":["reason"]},
+      "AppealReview": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {"decision":{"$ref":"#/components/schemas/DecisionValue"},"result":{"type":"string"}},
+        "required": ["decision","result"]
+      },
+      "Training": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {"$ref":"#/components/schemas/Id"},
+          "code": {"type":"string"},
+          "title": {"type":"string"},
+          "startDate": {"$ref":"#/components/schemas/Date"},
+          "endDate": {"$ref":"#/components/schemas/Date"},
+          "status": {"$ref":"#/components/schemas/TrainingStatus"},
+          "enrolled": {"type":"boolean"}
+        },
+        "required": ["id","code","title","startDate","endDate","status","enrolled"]
+      },
+      "TrainingCreate": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "code": {"type":"string"},
+          "title": {"type":"string"},
+          "startDate": {"$ref":"#/components/schemas/Date"},
+          "endDate": {"$ref":"#/components/schemas/Date"}
+        },
+        "required": ["code","title","startDate","endDate"]
+      },
+      "TrainingPatch": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "title": {"type":"string"},
+          "startDate": {"$ref":"#/components/schemas/Date"},
+          "endDate": {"$ref":"#/components/schemas/Date"},
+          "status": {"$ref":"#/components/schemas/TrainingStatus"}
+        },
+        "required": [],
+        "minProperties": 1
+      },
+      "Enrollment": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {"$ref":"#/components/schemas/Id"},
+          "trainingId": {"$ref":"#/components/schemas/Id"},
+          "employeeId": {"$ref":"#/components/schemas/Id"},
+          "status": {"$ref":"#/components/schemas/EnrollmentStatus"},
+          "score": {"anyOf":[{"$ref":"#/components/schemas/Score"},{"type":"null"}]},
+          "certificateNo": {"anyOf":[{"type":"string"},{"type":"null"}]}
+        },
+        "required": ["id","trainingId","employeeId","status","score","certificateNo"]
+      },
+      "EnrollmentComplete": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {"score":{"$ref":"#/components/schemas/Score"},"certificateNo":{"type":"string"}},
+        "required": ["score","certificateNo"]
+      },
+      "SalaryBand": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {"label":{"type":"string"},"employeeCount":{"$ref":"#/components/schemas/Count"}},
+        "required": ["label","employeeCount"]
+      },
+      "PayrollReport": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "departmentId": {"$ref":"#/components/schemas/Id"},
+          "departmentName": {"type":"string"},
+          "month": {"$ref":"#/components/schemas/Month"},
+          "employeeCount": {"$ref":"#/components/schemas/Count"},
+          "totalNet": {"anyOf":[{"$ref":"#/components/schemas/NonnegativeMoney"},{"type":"null"}]},
+          "averageNet": {"anyOf":[{"$ref":"#/components/schemas/NonnegativeMoney"},{"type":"null"}]},
+          "distribution": {"anyOf":[{"type":"array","items":{"$ref":"#/components/schemas/SalaryBand"}},{"type":"null"}]}
+        },
+        "required": ["departmentId","departmentName","month","employeeCount","totalNet","averageNet","distribution"]
+      },
+      "AttendanceReport": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "departmentId": {"$ref":"#/components/schemas/Id"},
+          "departmentName": {"type":"string"},
+          "month": {"$ref":"#/components/schemas/Month"},
+          "presentDays": {"$ref":"#/components/schemas/Count"},
+          "lateDays": {"$ref":"#/components/schemas/Count"},
+          "absentDays": {"$ref":"#/components/schemas/Count"},
+          "leaveDays": {"$ref":"#/components/schemas/Count"},
+          "attendanceRate": {"anyOf":[{"$ref":"#/components/schemas/Ratio"},{"type":"null"}]}
+        },
+        "required": ["departmentId","departmentName","month","presentDays","lateDays","absentDays","leaveDays","attendanceRate"]
+      },
+      "PerformanceReport": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "departmentId": {"$ref":"#/components/schemas/Id"},
+          "departmentName": {"type":"string"},
+          "quarter": {"$ref":"#/components/schemas/Quarter"},
+          "gradeA": {"$ref":"#/components/schemas/Count"},
+          "gradeB": {"$ref":"#/components/schemas/Count"},
+          "gradeC": {"$ref":"#/components/schemas/Count"},
+          "gradeD": {"$ref":"#/components/schemas/Count"}
+        },
+        "required": ["departmentId","departmentName","quarter","gradeA","gradeB","gradeC","gradeD"]
+      },
+      "TurnoverReport": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "departmentId": {"$ref":"#/components/schemas/Id"},
+          "departmentName": {"type":"string"},
+          "month": {"$ref":"#/components/schemas/Month"},
+          "openingHeadcount": {"$ref":"#/components/schemas/Count"},
+          "departures": {"$ref":"#/components/schemas/Count"},
+          "turnoverRate": {"anyOf":[{"$ref":"#/components/schemas/NonnegativeRatio"},{"type":"null"}]}
+        },
+        "required": ["departmentId","departmentName","month","openingHeadcount","departures","turnoverRate"]
+      },
+      "Account": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {"$ref":"#/components/schemas/Id"},
+          "username": {"type":"string"},
+          "role": {"$ref":"#/components/schemas/Role"},
+          "employeeId": {"anyOf":[{"$ref":"#/components/schemas/Id"},{"type":"null"}]},
+          "enabled": {"type":"boolean"}
+        },
+        "required": ["id","username","role","employeeId","enabled"]
+      },
+      "AccountCreate": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "username": {"type":"string","minLength":1,"maxLength":64},
+          "role": {"$ref":"#/components/schemas/Role"},
+          "employeeId": {"anyOf":[{"$ref":"#/components/schemas/Id"},{"type":"null"}]},
+          "password": {"type":"string","minLength":8,"maxLength":72,"writeOnly":true}
+        },
+        "required": ["username","role","employeeId","password"]
+      },
+      "AccountPatch": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "role": {"$ref":"#/components/schemas/Role"},
+          "employeeId": {"anyOf":[{"$ref":"#/components/schemas/Id"},{"type":"null"}]},
+          "enabled": {"type":"boolean"}
+        },
+        "required": [],
+        "minProperties": 1
+      },
+      "PasswordReset": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {"newPassword":{"type":"string","minLength":8,"maxLength":72,"writeOnly":true}},
+        "required": ["newPassword"]
+      },
+      "Audit": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {"$ref":"#/components/schemas/Id"},
+          "actorId": {"anyOf":[{"$ref":"#/components/schemas/Id"},{"type":"null"}]},
+          "action": {"type":"string"},
+          "resourceType": {"type":"string"},
+          "resourceId": {"anyOf":[{"$ref":"#/components/schemas/Id"},{"type":"null"}]},
+          "requestId": {"type":"string"},
+          "result": {"type":"string"},
+          "createdAt": {"$ref":"#/components/schemas/Time"}
+        },
+        "required": ["id","actorId","action","resourceType","resourceId","requestId","result","createdAt"]
+      },
+      "Backup": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {"$ref":"#/components/schemas/Id"},
+          "status": {"$ref":"#/components/schemas/BackupStatus"},
+          "fileName": {"anyOf":[{"type":"string"},{"type":"null"}]},
+          "sizeBytes": {"anyOf":[{"$ref":"#/components/schemas/Count"},{"type":"null"}]},
+          "checksum": {"anyOf":[{"type":"string"},{"type":"null"}]},
+          "createdAt": {"$ref":"#/components/schemas/Time"},
+          "finishedAt": {"anyOf":[{"$ref":"#/components/schemas/Time"},{"type":"null"}]}
+        },
+        "required": ["id","status","fileName","sizeBytes","checksum","createdAt","finishedAt"]
+      },
+      "Question": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {"question":{"type":"string","minLength":1,"maxLength":500}},
+        "required": ["question"]
+      },
+      "RiskRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {"employeeId":{"$ref":"#/components/schemas/Id"},"month":{"$ref":"#/components/schemas/Month"}},
+        "required": ["employeeId","month"]
+      },
+      "AiUsage": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "model": {"type":"string"},
+          "promptVersion": {"type":"string"},
+          "elapsedMs": {"$ref":"#/components/schemas/Count"},
+          "tokens": {"anyOf":[{"$ref":"#/components/schemas/Count"},{"type":"null"}]}
+        },
+        "required": ["model","promptVersion","elapsedMs","tokens"]
+      },
+      "QueryPlan": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "template": {"$ref":"#/components/schemas/QueryTemplate"},
+          "departmentCode": {"anyOf":[{"type":"string"},{"type":"null"}]},
+          "quarter": {"anyOf":[{"$ref":"#/components/schemas/Quarter"},{"type":"null"}]},
+          "minGrade": {"anyOf":[{"$ref":"#/components/schemas/Grade"},{"type":"null"}]},
+          "hiredWithinYears": {"anyOf":[{"$ref":"#/components/schemas/Years"},{"type":"null"}]}
+        },
+        "required": ["template","departmentCode","quarter","minGrade","hiredWithinYears"]
+      },
+      "InternalQuery": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "question": {"type":"string","minLength":1,"maxLength":500},
+          "allowedDepartmentCodes": {"type":"array","items":{"type":"string"}},
+          "defaultQuarter": {"$ref":"#/components/schemas/Quarter"}
+        },
+        "required": ["question","allowedDepartmentCodes","defaultQuarter"]
+      },
+      "InternalQueryResult": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {"intent":{"$ref":"#/components/schemas/QueryPlan"},"usage":{"$ref":"#/components/schemas/AiUsage"}},
+        "required": ["intent","usage"]
+      },
+      "QueryRow": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "employeeRef": {"type":"string"},
+          "departmentCode": {"type":"string"},
+          "quarter": {"$ref":"#/components/schemas/Quarter"},
+          "grade": {"$ref":"#/components/schemas/Grade"},
+          "yearsOfService": {"$ref":"#/components/schemas/NonnegativeRatio"}
+        },
+        "required": ["employeeRef","departmentCode","quarter","grade","yearsOfService"]
+      },
+      "QueryResult": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "sqlTemplate": {"type":"string"},
+          "rows": {"type":"array","items":{"$ref":"#/components/schemas/QueryRow"},"maxItems":100},
+          "usage": {"$ref":"#/components/schemas/AiUsage"}
+        },
+        "required": ["sqlTemplate","rows","usage"]
+      },
+      "InternalRisk": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "employeeRef": {"type":"string"},
+          "month": {"$ref":"#/components/schemas/Month"},
+          "absentDays": {"$ref":"#/components/schemas/Count"},
+          "lateDays": {"$ref":"#/components/schemas/Count"},
+          "scoreChange": {"anyOf":[{"type":"number"},{"type":"null"}]},
+          "salaryTrend": {"$ref":"#/components/schemas/SalaryTrend"}
+        },
+        "required": ["employeeRef","month","absentDays","lateDays","scoreChange","salaryTrend"]
+      },
+      "InternalRiskResult": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "employeeRef": {"type":"string"},
+          "month": {"$ref":"#/components/schemas/Month"},
+          "riskScore": {"$ref":"#/components/schemas/Score"},
+          "signals": {"type":"array","items":{"type":"string"}},
+          "recommendation": {"type":"string"},
+          "usage": {"$ref":"#/components/schemas/AiUsage"}
+        },
+        "required": ["employeeRef","month","riskScore","signals","recommendation","usage"]
+      },
+      "Suggestion": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {"$ref":"#/components/schemas/Id"},
+          "employeeRef": {"type":"string"},
+          "month": {"$ref":"#/components/schemas/Month"},
+          "riskScore": {"$ref":"#/components/schemas/Score"},
+          "signals": {"type":"array","items":{"type":"string"}},
+          "recommendation": {"type":"string"},
+          "status": {"$ref":"#/components/schemas/SuggestionStatus"},
+          "reviewedBy": {"anyOf":[{"$ref":"#/components/schemas/Id"},{"type":"null"}]},
+          "reviewNote": {"anyOf":[{"type":"string"},{"type":"null"}]}
+        },
+        "required": ["id","employeeRef","month","riskScore","signals","recommendation","status","reviewedBy","reviewNote"]
+      },
+      "AdviceRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {"mode":{"$ref":"#/components/schemas/AdviceMode"},"input":{"type":"string","minLength":1,"maxLength":6000}},
+        "required": ["mode","input"]
+      },
+      "AdviceResult": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "explanation": {"type":"string","minLength":1,"maxLength":6000},
+          "suggestedSql": {"anyOf":[{"type":"string"},{"type":"null"}]},
+          "usage": {"$ref":"#/components/schemas/AiUsage"}
+        },
+        "required": ["explanation","suggestedSql","usage"]
+      },
+      "Error": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "code": {"$ref":"#/components/schemas/ErrorCode"},
+          "message": {"type":"string"},
+          "data": {
+            "anyOf": [
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {"fieldErrors":{"type":"array","items":{"$ref":"#/components/schemas/FieldError"}}},
+                "required": ["fieldErrors"]
+              },
+              {"type":"null"}
+            ]
+          },
+          "requestId": {"type":"string"}
+        },
+        "required": ["code","message","data","requestId"]
+      },
+      "HealthResponse": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "code": {"type":"string","const":"OK"},
+          "message": {"type":"string"},
+          "data": {"$ref":"#/components/schemas/Health"},
+          "requestId": {"type":"string"}
+        },
+        "required": ["code","message","data","requestId"]
+      },
+      "CsrfResponse": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "code": {"type":"string","const":"OK"},
+          "message": {"type":"string"},
+          "data": {"$ref":"#/components/schemas/Csrf"},
+          "requestId": {"type":"string"}
+        },
+        "required": ["code","message","data","requestId"]
+      },
+      "SessionUserResponse": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "code": {"type":"string","const":"OK"},
+          "message": {"type":"string"},
+          "data": {"$ref":"#/components/schemas/SessionUser"},
+          "requestId": {"type":"string"}
+        },
+        "required": ["code","message","data","requestId"]
+      },
+      "DirectoryOptionsResponse": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "code": {"type":"string","const":"OK"},
+          "message": {"type":"string"},
+          "data": {"$ref":"#/components/schemas/DirectoryOptions"},
+          "requestId": {"type":"string"}
+        },
+        "required": ["code","message","data","requestId"]
+      },
+      "PageDepartment": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "items": {"type":"array","items":{"$ref":"#/components/schemas/Department"}},
+          "page": {"$ref":"#/components/schemas/PageNumber"},
+          "size": {"$ref":"#/components/schemas/PageSize"},
+          "total": {"$ref":"#/components/schemas/Count"}
+        },
+        "required": ["items","page","size","total"]
+      },
+      "PageDepartmentResponse": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "code": {"type":"string","const":"OK"},
+          "message": {"type":"string"},
+          "data": {"$ref":"#/components/schemas/PageDepartment"},
+          "requestId": {"type":"string"}
+        },
+        "required": ["code","message","data","requestId"]
+      },
+      "DepartmentResponse": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "code": {"type":"string","const":"OK"},
+          "message": {"type":"string"},
+          "data": {"$ref":"#/components/schemas/Department"},
+          "requestId": {"type":"string"}
+        },
+        "required": ["code","message","data","requestId"]
+      },
+      "PagePosition": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "items": {"type":"array","items":{"$ref":"#/components/schemas/Position"}},
+          "page": {"$ref":"#/components/schemas/PageNumber"},
+          "size": {"$ref":"#/components/schemas/PageSize"},
+          "total": {"$ref":"#/components/schemas/Count"}
+        },
+        "required": ["items","page","size","total"]
+      },
+      "PagePositionResponse": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "code": {"type":"string","const":"OK"},
+          "message": {"type":"string"},
+          "data": {"$ref":"#/components/schemas/PagePosition"},
+          "requestId": {"type":"string"}
+        },
+        "required": ["code","message","data","requestId"]
+      },
+      "PositionResponse": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "code": {"type":"string","const":"OK"},
+          "message": {"type":"string"},
+          "data": {"$ref":"#/components/schemas/Position"},
+          "requestId": {"type":"string"}
+        },
+        "required": ["code","message","data","requestId"]
+      },
+      "PageEmployee": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "items": {"type":"array","items":{"$ref":"#/components/schemas/Employee"}},
+          "page": {"$ref":"#/components/schemas/PageNumber"},
+          "size": {"$ref":"#/components/schemas/PageSize"},
+          "total": {"$ref":"#/components/schemas/Count"}
+        },
+        "required": ["items","page","size","total"]
+      },
+      "PageEmployeeResponse": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "code": {"type":"string","const":"OK"},
+          "message": {"type":"string"},
+          "data": {"$ref":"#/components/schemas/PageEmployee"},
+          "requestId": {"type":"string"}
+        },
+        "required": ["code","message","data","requestId"]
+      },
+      "EmployeeResponse": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "code": {"type":"string","const":"OK"},
+          "message": {"type":"string"},
+          "data": {"$ref":"#/components/schemas/Employee"},
+          "requestId": {"type":"string"}
+        },
+        "required": ["code","message","data","requestId"]
+      },
+      "PageContract": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "items": {"type":"array","items":{"$ref":"#/components/schemas/Contract"}},
+          "page": {"$ref":"#/components/schemas/PageNumber"},
+          "size": {"$ref":"#/components/schemas/PageSize"},
+          "total": {"$ref":"#/components/schemas/Count"}
+        },
+        "required": ["items","page","size","total"]
+      },
+      "PageContractResponse": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "code": {"type":"string","const":"OK"},
+          "message": {"type":"string"},
+          "data": {"$ref":"#/components/schemas/PageContract"},
+          "requestId": {"type":"string"}
+        },
+        "required": ["code","message","data","requestId"]
+      },
+      "ContractResponse": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "code": {"type":"string","const":"OK"},
+          "message": {"type":"string"},
+          "data": {"$ref":"#/components/schemas/Contract"},
+          "requestId": {"type":"string"}
+        },
+        "required": ["code","message","data","requestId"]
+      },
+      "PageTransfer": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "items": {"type":"array","items":{"$ref":"#/components/schemas/Transfer"}},
+          "page": {"$ref":"#/components/schemas/PageNumber"},
+          "size": {"$ref":"#/components/schemas/PageSize"},
+          "total": {"$ref":"#/components/schemas/Count"}
+        },
+        "required": ["items","page","size","total"]
+      },
+      "PageTransferResponse": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "code": {"type":"string","const":"OK"},
+          "message": {"type":"string"},
+          "data": {"$ref":"#/components/schemas/PageTransfer"},
+          "requestId": {"type":"string"}
+        },
+        "required": ["code","message","data","requestId"]
+      },
+      "TransferResponse": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "code": {"type":"string","const":"OK"},
+          "message": {"type":"string"},
+          "data": {"$ref":"#/components/schemas/Transfer"},
+          "requestId": {"type":"string"}
+        },
+        "required": ["code","message","data","requestId"]
+      },
+      "PageAttendance": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "items": {"type":"array","items":{"$ref":"#/components/schemas/Attendance"}},
+          "page": {"$ref":"#/components/schemas/PageNumber"},
+          "size": {"$ref":"#/components/schemas/PageSize"},
+          "total": {"$ref":"#/components/schemas/Count"}
+        },
+        "required": ["items","page","size","total"]
+      },
+      "PageAttendanceResponse": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "code": {"type":"string","const":"OK"},
+          "message": {"type":"string"},
+          "data": {"$ref":"#/components/schemas/PageAttendance"},
+          "requestId": {"type":"string"}
+        },
+        "required": ["code","message","data","requestId"]
+      },
+      "AttendanceResponse": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "code": {"type":"string","const":"OK"},
+          "message": {"type":"string"},
+          "data": {"$ref":"#/components/schemas/Attendance"},
+          "requestId": {"type":"string"}
+        },
+        "required": ["code","message","data","requestId"]
+      },
+      "PageLeave": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "items": {"type":"array","items":{"$ref":"#/components/schemas/Leave"}},
+          "page": {"$ref":"#/components/schemas/PageNumber"},
+          "size": {"$ref":"#/components/schemas/PageSize"},
+          "total": {"$ref":"#/components/schemas/Count"}
+        },
+        "required": ["items","page","size","total"]
+      },
+      "PageLeaveResponse": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "code": {"type":"string","const":"OK"},
+          "message": {"type":"string"},
+          "data": {"$ref":"#/components/schemas/PageLeave"},
+          "requestId": {"type":"string"}
+        },
+        "required": ["code","message","data","requestId"]
+      },
+      "LeaveResponse": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "code": {"type":"string","const":"OK"},
+          "message": {"type":"string"},
+          "data": {"$ref":"#/components/schemas/Leave"},
+          "requestId": {"type":"string"}
+        },
+        "required": ["code","message","data","requestId"]
+      },
+      "PageSalary": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "items": {"type":"array","items":{"$ref":"#/components/schemas/Salary"}},
+          "page": {"$ref":"#/components/schemas/PageNumber"},
+          "size": {"$ref":"#/components/schemas/PageSize"},
+          "total": {"$ref":"#/components/schemas/Count"}
+        },
+        "required": ["items","page","size","total"]
+      },
+      "PageSalaryResponse": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "code": {"type":"string","const":"OK"},
+          "message": {"type":"string"},
+          "data": {"$ref":"#/components/schemas/PageSalary"},
+          "requestId": {"type":"string"}
+        },
+        "required": ["code","message","data","requestId"]
+      },
+      "SalaryResponse": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "code": {"type":"string","const":"OK"},
+          "message": {"type":"string"},
+          "data": {"$ref":"#/components/schemas/Salary"},
+          "requestId": {"type":"string"}
+        },
+        "required": ["code","message","data","requestId"]
+      },
+      "PayrollReceiptResponse": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "code": {"type":"string","const":"OK"},
+          "message": {"type":"string"},
+          "data": {"$ref":"#/components/schemas/PayrollReceipt"},
+          "requestId": {"type":"string"}
+        },
+        "required": ["code","message","data","requestId"]
+      },
+      "PagePerformance": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "items": {"type":"array","items":{"$ref":"#/components/schemas/Performance"}},
+          "page": {"$ref":"#/components/schemas/PageNumber"},
+          "size": {"$ref":"#/components/schemas/PageSize"},
+          "total": {"$ref":"#/components/schemas/Count"}
+        },
+        "required": ["items","page","size","total"]
+      },
+      "PagePerformanceResponse": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "code": {"type":"string","const":"OK"},
+          "message": {"type":"string"},
+          "data": {"$ref":"#/components/schemas/PagePerformance"},
+          "requestId": {"type":"string"}
+        },
+        "required": ["code","message","data","requestId"]
+      },
+      "PerformanceResponse": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "code": {"type":"string","const":"OK"},
+          "message": {"type":"string"},
+          "data": {"$ref":"#/components/schemas/Performance"},
+          "requestId": {"type":"string"}
+        },
+        "required": ["code","message","data","requestId"]
+      },
+      "PageTraining": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "items": {"type":"array","items":{"$ref":"#/components/schemas/Training"}},
+          "page": {"$ref":"#/components/schemas/PageNumber"},
+          "size": {"$ref":"#/components/schemas/PageSize"},
+          "total": {"$ref":"#/components/schemas/Count"}
+        },
+        "required": ["items","page","size","total"]
+      },
+      "PageTrainingResponse": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "code": {"type":"string","const":"OK"},
+          "message": {"type":"string"},
+          "data": {"$ref":"#/components/schemas/PageTraining"},
+          "requestId": {"type":"string"}
+        },
+        "required": ["code","message","data","requestId"]
+      },
+      "TrainingResponse": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "code": {"type":"string","const":"OK"},
+          "message": {"type":"string"},
+          "data": {"$ref":"#/components/schemas/Training"},
+          "requestId": {"type":"string"}
+        },
+        "required": ["code","message","data","requestId"]
+      },
+      "PageEnrollment": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "items": {"type":"array","items":{"$ref":"#/components/schemas/Enrollment"}},
+          "page": {"$ref":"#/components/schemas/PageNumber"},
+          "size": {"$ref":"#/components/schemas/PageSize"},
+          "total": {"$ref":"#/components/schemas/Count"}
+        },
+        "required": ["items","page","size","total"]
+      },
+      "PageEnrollmentResponse": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "code": {"type":"string","const":"OK"},
+          "message": {"type":"string"},
+          "data": {"$ref":"#/components/schemas/PageEnrollment"},
+          "requestId": {"type":"string"}
+        },
+        "required": ["code","message","data","requestId"]
+      },
+      "EnrollmentResponse": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "code": {"type":"string","const":"OK"},
+          "message": {"type":"string"},
+          "data": {"$ref":"#/components/schemas/Enrollment"},
+          "requestId": {"type":"string"}
+        },
+        "required": ["code","message","data","requestId"]
+      },
+      "PagePayrollReport": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "items": {"type":"array","items":{"$ref":"#/components/schemas/PayrollReport"}},
+          "page": {"$ref":"#/components/schemas/PageNumber"},
+          "size": {"$ref":"#/components/schemas/PageSize"},
+          "total": {"$ref":"#/components/schemas/Count"}
+        },
+        "required": ["items","page","size","total"]
+      },
+      "PagePayrollReportResponse": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "code": {"type":"string","const":"OK"},
+          "message": {"type":"string"},
+          "data": {"$ref":"#/components/schemas/PagePayrollReport"},
+          "requestId": {"type":"string"}
+        },
+        "required": ["code","message","data","requestId"]
+      },
+      "PageAttendanceReport": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "items": {"type":"array","items":{"$ref":"#/components/schemas/AttendanceReport"}},
+          "page": {"$ref":"#/components/schemas/PageNumber"},
+          "size": {"$ref":"#/components/schemas/PageSize"},
+          "total": {"$ref":"#/components/schemas/Count"}
+        },
+        "required": ["items","page","size","total"]
+      },
+      "PageAttendanceReportResponse": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "code": {"type":"string","const":"OK"},
+          "message": {"type":"string"},
+          "data": {"$ref":"#/components/schemas/PageAttendanceReport"},
+          "requestId": {"type":"string"}
+        },
+        "required": ["code","message","data","requestId"]
+      },
+      "PagePerformanceReport": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "items": {"type":"array","items":{"$ref":"#/components/schemas/PerformanceReport"}},
+          "page": {"$ref":"#/components/schemas/PageNumber"},
+          "size": {"$ref":"#/components/schemas/PageSize"},
+          "total": {"$ref":"#/components/schemas/Count"}
+        },
+        "required": ["items","page","size","total"]
+      },
+      "PagePerformanceReportResponse": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "code": {"type":"string","const":"OK"},
+          "message": {"type":"string"},
+          "data": {"$ref":"#/components/schemas/PagePerformanceReport"},
+          "requestId": {"type":"string"}
+        },
+        "required": ["code","message","data","requestId"]
+      },
+      "PageTurnoverReport": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "items": {"type":"array","items":{"$ref":"#/components/schemas/TurnoverReport"}},
+          "page": {"$ref":"#/components/schemas/PageNumber"},
+          "size": {"$ref":"#/components/schemas/PageSize"},
+          "total": {"$ref":"#/components/schemas/Count"}
+        },
+        "required": ["items","page","size","total"]
+      },
+      "PageTurnoverReportResponse": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "code": {"type":"string","const":"OK"},
+          "message": {"type":"string"},
+          "data": {"$ref":"#/components/schemas/PageTurnoverReport"},
+          "requestId": {"type":"string"}
+        },
+        "required": ["code","message","data","requestId"]
+      },
+      "PageAccount": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "items": {"type":"array","items":{"$ref":"#/components/schemas/Account"}},
+          "page": {"$ref":"#/components/schemas/PageNumber"},
+          "size": {"$ref":"#/components/schemas/PageSize"},
+          "total": {"$ref":"#/components/schemas/Count"}
+        },
+        "required": ["items","page","size","total"]
+      },
+      "PageAccountResponse": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "code": {"type":"string","const":"OK"},
+          "message": {"type":"string"},
+          "data": {"$ref":"#/components/schemas/PageAccount"},
+          "requestId": {"type":"string"}
+        },
+        "required": ["code","message","data","requestId"]
+      },
+      "AccountResponse": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "code": {"type":"string","const":"OK"},
+          "message": {"type":"string"},
+          "data": {"$ref":"#/components/schemas/Account"},
+          "requestId": {"type":"string"}
+        },
+        "required": ["code","message","data","requestId"]
+      },
+      "PageAudit": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "items": {"type":"array","items":{"$ref":"#/components/schemas/Audit"}},
+          "page": {"$ref":"#/components/schemas/PageNumber"},
+          "size": {"$ref":"#/components/schemas/PageSize"},
+          "total": {"$ref":"#/components/schemas/Count"}
+        },
+        "required": ["items","page","size","total"]
+      },
+      "PageAuditResponse": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "code": {"type":"string","const":"OK"},
+          "message": {"type":"string"},
+          "data": {"$ref":"#/components/schemas/PageAudit"},
+          "requestId": {"type":"string"}
+        },
+        "required": ["code","message","data","requestId"]
+      },
+      "PageBackup": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "items": {"type":"array","items":{"$ref":"#/components/schemas/Backup"}},
+          "page": {"$ref":"#/components/schemas/PageNumber"},
+          "size": {"$ref":"#/components/schemas/PageSize"},
+          "total": {"$ref":"#/components/schemas/Count"}
+        },
+        "required": ["items","page","size","total"]
+      },
+      "PageBackupResponse": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "code": {"type":"string","const":"OK"},
+          "message": {"type":"string"},
+          "data": {"$ref":"#/components/schemas/PageBackup"},
+          "requestId": {"type":"string"}
+        },
+        "required": ["code","message","data","requestId"]
+      },
+      "BackupResponse": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "code": {"type":"string","const":"OK"},
+          "message": {"type":"string"},
+          "data": {"$ref":"#/components/schemas/Backup"},
+          "requestId": {"type":"string"}
+        },
+        "required": ["code","message","data","requestId"]
+      },
+      "QueryResultResponse": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "code": {"type":"string","const":"OK"},
+          "message": {"type":"string"},
+          "data": {"$ref":"#/components/schemas/QueryResult"},
+          "requestId": {"type":"string"}
+        },
+        "required": ["code","message","data","requestId"]
+      },
+      "SuggestionResponse": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "code": {"type":"string","const":"OK"},
+          "message": {"type":"string"},
+          "data": {"$ref":"#/components/schemas/Suggestion"},
+          "requestId": {"type":"string"}
+        },
+        "required": ["code","message","data","requestId"]
+      },
+      "PageSuggestion": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "items": {"type":"array","items":{"$ref":"#/components/schemas/Suggestion"}},
+          "page": {"$ref":"#/components/schemas/PageNumber"},
+          "size": {"$ref":"#/components/schemas/PageSize"},
+          "total": {"$ref":"#/components/schemas/Count"}
+        },
+        "required": ["items","page","size","total"]
+      },
+      "PageSuggestionResponse": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "code": {"type":"string","const":"OK"},
+          "message": {"type":"string"},
+          "data": {"$ref":"#/components/schemas/PageSuggestion"},
+          "requestId": {"type":"string"}
+        },
+        "required": ["code","message","data","requestId"]
+      },
+      "AdviceResultResponse": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "code": {"type":"string","const":"OK"},
+          "message": {"type":"string"},
+          "data": {"$ref":"#/components/schemas/AdviceResult"},
+          "requestId": {"type":"string"}
+        },
+        "required": ["code","message","data","requestId"]
+      },
+      "AIHealthResponse": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "code": {"type":"string","const":"OK"},
+          "message": {"type":"string"},
+          "data": {"$ref":"#/components/schemas/AIHealth"},
+          "requestId": {"type":"string"}
+        },
+        "required": ["code","message","data","requestId"]
+      },
+      "InternalQueryResultResponse": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "code": {"type":"string","const":"OK"},
+          "message": {"type":"string"},
+          "data": {"$ref":"#/components/schemas/InternalQueryResult"},
+          "requestId": {"type":"string"}
+        },
+        "required": ["code","message","data","requestId"]
+      },
+      "InternalRiskResultResponse": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "code": {"type":"string","const":"OK"},
+          "message": {"type":"string"},
+          "data": {"$ref":"#/components/schemas/InternalRiskResult"},
+          "requestId": {"type":"string"}
+        },
+        "required": ["code","message","data","requestId"]
+      }
+    }
+  }
+}
